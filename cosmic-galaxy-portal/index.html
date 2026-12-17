@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosmic Galaxy Portal · Creative Code Reels</title>
+  <title>Cosmic Galaxy Portal · Sun, Earth &amp; Rare Planets</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -24,7 +24,7 @@
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
-    #hud.hidden, #controls.hidden, #hint.hidden {
+    #hud.hidden, #controls.hidden, #hint.hidden, #planetBar.hidden {
       opacity: 0;
       pointer-events: none;
     }
@@ -35,7 +35,7 @@
       text-shadow: 0 2px 18px rgba(124, 58, 237, 0.5);
     }
     .title span {
-      background: linear-gradient(90deg, #67e8f9, #c084fc, #fbbf24);
+      background: linear-gradient(90deg, #fbbf24, #67e8f9, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -43,6 +43,7 @@
       margin-top: 8px;
       display: flex;
       gap: 12px;
+      flex-wrap: wrap;
       font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color: #64748b;
     }
@@ -69,7 +70,7 @@
       transition: opacity 0.25s ease;
     }
     #textInput {
-      width: 120px;
+      width: 112px;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 8px;
@@ -90,16 +91,59 @@
       cursor: pointer;
     }
     .btn:hover { background: rgba(99, 102, 241, 0.38); }
+    .btn.solar {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .btn.solar:hover { background: rgba(245, 158, 11, 0.35); }
+
+    #planetBar {
+      position: fixed;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(10, 13, 28, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      padding: 5px 10px;
+      transition: opacity 0.25s ease;
+    }
+    .p-chip {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      font: 600 11px ui-monospace, Consolas, monospace;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .p-chip:hover, .p-chip.active {
+      background: rgba(103, 232, 249, 0.15);
+      border-color: rgba(103, 232, 249, 0.45);
+      color: #f8fafc;
+    }
 
     #hint {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       width: 100%;
       text-align: center;
       color: rgba(148, 163, 184, 0.78);
       font: 12px ui-monospace, Consolas, monospace;
       pointer-events: none;
       transition: opacity 0.25s ease;
+    }
+
+    @media (max-width: 720px) {
+      #controls { top: auto; bottom: 84px; right: 50%; transform: translateX(50%); }
+      #planetBar { width: calc(100% - 24px); border-radius: 14px; }
     }
   </style>
   <script type="importmap">
@@ -115,11 +159,11 @@
   <canvas id="gl"></canvas>
 
   <div id="hud">
-    <div class="title"><span>Cosmic Galaxy Portal</span></div>
+    <div class="title"><span>Cosmic Galaxy &amp; Rare Worlds</span></div>
     <div id="stages">
-      <i>Singularity</i>
-      <i>Nebula</i>
-      <i>Portal</i>
+      <i>Sun Ignition</i>
+      <i>Nebula &amp; Orbits</i>
+      <i>Portal &amp; Name</i>
       <i>Supernova</i>
     </div>
   </div>
@@ -127,10 +171,21 @@
   <div id="controls">
     <input id="textInput" type="text" maxlength="12" placeholder="TEXT" aria-label="Constellation text" />
     <button class="btn" id="applyBtn" type="button">Morph</button>
+    <button class="btn solar" id="solarBtn" type="button">Solar Mode</button>
     <button class="btn" id="replayBtn" type="button">Replay</button>
   </div>
 
-  <div id="hint">drag to orbit · scroll to zoom · R replay · Space pause · H hide UI · 1-4 jump stage</div>
+  <div id="planetBar">
+    <button class="p-chip active" data-target="system" type="button">Full System</button>
+    <button class="p-chip" data-target="sun" type="button">☀️ Sun</button>
+    <button class="p-chip" data-target="lava" type="button">🌋 Obsidian Lava</button>
+    <button class="p-chip" data-target="earth" type="button">🌍 Earth</button>
+    <button class="p-chip" data-target="ice" type="button">💎 Diamond Ice</button>
+    <button class="p-chip" data-target="saturn" type="button">🪐 Crystal Ringed</button>
+    <button class="p-chip" data-target="emerald" type="button">🔮 Aurora Giant</button>
+  </div>
+
+  <div id="hint">drag to orbit · scroll to zoom · click planet chip to focus · R replay · Space pause · H hide UI</div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -142,15 +197,14 @@
 
     const params = new URLSearchParams(window.location.search);
     const quality = (params.get('q') || 'medium').toLowerCase();
-    const COUNT = quality === 'high' ? 160000 : quality === 'low' ? 50000 : 105000;
-    const TEXT_COUNT = Math.min(28000, Math.floor(COUNT * 0.28));
-    const DURATION = 24.0;
+    const COUNT = quality === 'high' ? 150000 : quality === 'low' ? 48000 : 95000;
+    const TEXT_COUNT = Math.min(26000, Math.floor(COUNT * 0.28));
+    const DURATION = 26.0;
 
     let displayText = (params.get('text') || 'AXXNSH').trim().slice(0, 12).toUpperCase() || 'AXXNSH';
     const textInput = document.getElementById('textInput');
     textInput.value = displayText;
 
-    // Seeded deterministic PRNG
     const makeRng = (seed) => () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
@@ -164,39 +218,38 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprLimit));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x02030a);
-    scene.fog = new THREE.FogExp2(0x02030a, 0.014);
+    scene.fog = new THREE.FogExp2(0x02030a, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 250);
-    camera.position.set(0, 9.5, 22);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
+    camera.position.set(0, 10, 24);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.minDistance = 4;
-    controls.maxDistance = 65;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 70;
 
-    // Post-processing Bloom
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      quality === 'low' ? 0.55 : 0.85,
+      quality === 'low' ? 0.55 : 0.78,
       0.55,
-      0.22
+      0.26
     );
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
     // Deep background stars
-    const bgCount = quality === 'low' ? 1500 : 3500;
+    const bgCount = quality === 'low' ? 1600 : 3600;
     const bgPos = new Float32Array(bgCount * 3);
     const bgCol = new Float32Array(bgCount * 3);
     for (let i = 0; i < bgCount; i++) {
-      const r = 38 + rand() * 85;
+      const r = 45 + rand() * 95;
       const theta = rand() * Math.PI * 2;
       const phi = Math.acos(2 * rand() - 1);
       bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -210,17 +263,334 @@
     const bgGeo = new THREE.BufferGeometry();
     bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
     bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
-    const bgMat = new THREE.PointsMaterial({
+    scene.add(new THREE.Points(bgGeo, new THREE.PointsMaterial({
       size: 0.22,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.75,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-    });
-    scene.add(new THREE.Points(bgGeo, bgMat));
+    })));
 
-    // Sample 2D text into 3D constellation targets
+    // =========================================================
+    // PROCEDURAL GLSL SUN + EARTH + RARE EXOPLANETS
+    // =========================================================
+    const solarGroup = new THREE.Group();
+    scene.add(solarGroup);
+
+    const NOISE_GLSL = /* glsl */ `
+      float hash3(vec3 p) {
+        p = fract(p * 0.3183099 + 0.1);
+        p *= 17.0;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+      float noise3(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(hash3(i + vec3(0,0,0)), hash3(i + vec3(1,0,0)), f.x),
+              mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+          mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x),
+              mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y),
+          f.z
+        );
+      }
+      float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise3(p);
+          p = p * 2.05 + vec3(13.1, 7.7, 5.3);
+          a *= 0.5;
+        }
+        return v;
+      }
+    `;
+
+    const sharedTime = { value: 0 };
+    const sharedSolarVis = { value: 1 };
+
+    // 1. THE SUN (procedural churning solar plasma + corona)
+    const sunUniforms = {
+      uTime: sharedTime,
+      uVis: sharedSolarVis,
+    };
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms: sunUniforms,
+      transparent: true,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        varying vec3 vViewDir;
+        void main() {
+          vPos = position;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uVis;
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        varying vec3 vViewDir;
+        ${NOISE_GLSL}
+        void main() {
+          vec3 p = normalize(vPos) * 3.4 + vec3(uTime * 0.18, -uTime * 0.12, uTime * 0.15);
+          float n = fbm(p);
+          float flare = fbm(p * 2.2 - vec3(uTime * 0.35));
+          float fresnel = pow(1.0 - max(dot(vNormal, vViewDir), 0.0), 2.4);
+
+          vec3 darkSpot = vec3(0.85, 0.18, 0.02);
+          vec3 plasma   = vec3(1.0, 0.58, 0.08);
+          vec3 hotCore  = vec3(1.0, 0.94, 0.72);
+
+          vec3 col = mix(darkSpot, plasma, smoothstep(0.28, 0.65, n));
+          col = mix(col, hotCore, smoothstep(0.62, 0.92, flare));
+          col += vec3(1.0, 0.45, 0.08) * fresnel * 1.4;
+          gl_FragColor = vec4(col * 1.55, uVis);
+        }
+      `,
+    });
+    const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1.55, 48, 48), sunMat);
+    solarGroup.add(sunMesh);
+
+    // Sun outer corona halo
+    const coronaMat = new THREE.ShaderMaterial({
+      uniforms: sunUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uVis;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float rim = pow(clamp(dot(-vNormal, vViewDir), 0.0, 1.0), 2.8);
+          vec3 col = mix(vec3(1.0, 0.35, 0.05), vec3(1.0, 0.85, 0.35), rim);
+          gl_FragColor = vec4(col, rim * 0.68 * uVis);
+        }
+      `,
+    });
+    const sunCorona = new THREE.Mesh(new THREE.SphereGeometry(2.25, 36, 36), coronaMat);
+    solarGroup.add(sunCorona);
+
+    // Helper to build procedural shader planets
+    function createPlanetMaterial(type) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedTime,
+          uVis: sharedSolarVis,
+          uSunPos: { value: new THREE.Vector3(0, 0, 0) },
+          uType: { value: type },
+        },
+        transparent: true,
+        vertexShader: /* glsl */ `
+          varying vec3 vLocal;
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          void main() {
+            vLocal = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uVis;
+          uniform vec3 uSunPos;
+          uniform int uType;
+          varying vec3 vLocal;
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          ${NOISE_GLSL}
+
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 L = normalize(uSunPos - vWorldPos);
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float diff = max(dot(N, L), 0.0);
+            float night = 1.0 - smoothstep(-0.15, 0.25, dot(N, L));
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+            vec3 p = normalize(vLocal);
+            vec3 col = vec3(0.5);
+            vec3 emissive = vec3(0.0);
+
+            if (uType == 0) {
+              // EARTH: oceans, continents, clouds, night city lights & blue atmosphere
+              float cont = fbm(p * 3.1 + vec3(1.2, 0.4, 2.1));
+              float clouds = fbm(p * 4.5 + vec3(uTime * 0.05, 0.0, -uTime * 0.03));
+              float isLand = smoothstep(0.49, 0.56, cont);
+              vec3 ocean = mix(vec3(0.02, 0.14, 0.42), vec3(0.05, 0.35, 0.68), smoothstep(0.25, 0.49, cont));
+              vec3 land  = mix(vec3(0.11, 0.42, 0.18), vec3(0.55, 0.48, 0.28), smoothstep(0.56, 0.78, cont));
+              vec3 surf  = mix(ocean, land, isLand);
+              float cloudMask = smoothstep(0.52, 0.74, clouds);
+              surf = mix(surf, vec3(0.95, 0.98, 1.0), cloudMask * 0.78);
+
+              vec3 H = normalize(L + V);
+              float spec = pow(max(dot(N, H), 0.0), 28.0) * (1.0 - isLand) * (1.0 - cloudMask);
+              col = surf * (0.12 + 0.95 * diff) + vec3(0.6, 0.8, 1.0) * spec * 0.45;
+              // Glowing atmosphere + subtle golden city clusters on night side
+              float cities = smoothstep(0.66, 0.78, noise3(p * 18.0)) * isLand * (1.0 - cloudMask);
+              emissive = vec3(0.18, 0.58, 1.0) * fresnel * 0.95 + vec3(1.0, 0.75, 0.3) * cities * night * 0.7;
+            } else if (uType == 1) {
+              // RARE: OBSIDIAN LAVA WORLD (molten glowing magma cracks)
+              float crust = fbm(p * 4.2 + vec3(0.0, uTime * 0.02, 0.0));
+              float cracks = 1.0 - smoothstep(0.0, 0.11, abs(crust - 0.5));
+              vec3 rock = mix(vec3(0.06, 0.04, 0.07), vec3(0.18, 0.11, 0.12), crust);
+              vec3 lava = mix(vec3(1.0, 0.25, 0.02), vec3(1.0, 0.82, 0.22), cracks);
+              col = rock * (0.15 + 0.85 * diff);
+              emissive = lava * cracks * 1.45 + vec3(1.0, 0.3, 0.05) * fresnel * 0.55;
+            } else if (uType == 2) {
+              // RARE: DIAMOND ICE WORLD (crystalline cyan & deep sapphire aurora veins)
+              float ice = fbm(p * 3.8);
+              float vein = 1.0 - smoothstep(0.0, 0.09, abs(fbm(p * 6.0 + vec3(uTime * 0.03)) - 0.5));
+              vec3 surf = mix(vec3(0.08, 0.22, 0.48), vec3(0.72, 0.95, 1.0), smoothstep(0.35, 0.72, ice));
+              col = surf * (0.2 + 0.9 * diff);
+              emissive = vec3(0.25, 0.92, 1.0) * vein * 0.95 + vec3(0.4, 0.88, 1.0) * fresnel * 0.95;
+            } else if (uType == 3) {
+              // CRYSTAL RINGED GIANT (banded amber-rose Saturn exoplanet)
+              float bands = sin(p.y * 18.0 + fbm(p * 3.0) * 3.2) * 0.5 + 0.5;
+              vec3 surf = mix(vec3(0.62, 0.42, 0.25), vec3(0.95, 0.82, 0.58), bands);
+              surf = mix(surf, vec3(0.85, 0.54, 0.66), smoothstep(0.65, 0.95, bands) * 0.35);
+              col = surf * (0.18 + 0.92 * diff);
+              emissive = vec3(0.95, 0.72, 0.42) * fresnel * 0.45;
+            } else {
+              // RARE: AURORA NEBULA GIANT (emerald-violet swirling storm giant)
+              float swirl = fbm(vec3(p.x * 3.0, p.y * 7.5 + sin(p.x * 4.0) * 0.6, p.z * 3.0 + uTime * 0.04));
+              vec3 surf = mix(vec3(0.08, 0.45, 0.48), vec3(0.58, 0.22, 0.85), smoothstep(0.3, 0.72, swirl));
+              float storm = smoothstep(0.68, 0.82, swirl);
+              surf = mix(surf, vec3(0.35, 1.0, 0.82), storm);
+              col = surf * (0.18 + 0.9 * diff);
+              emissive = vec3(0.35, 0.95, 0.85) * (storm * 0.55 + fresnel * 0.9);
+            }
+
+            gl_FragColor = vec4(col + emissive, uVis);
+          }
+        `,
+      });
+    }
+
+    function addOrbitLine(radius, tiltX, tiltZ, colorHex) {
+      const segs = 128;
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+      }
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.22,
+      });
+      const line = new THREE.Line(lineGeo, lineMat);
+      line.rotation.set(tiltX, 0, tiltZ);
+      solarGroup.add(line);
+      return lineMat;
+    }
+
+    const planetDefs = [
+      { key: 'lava',    type: 1, radius: 0.34, orbit: 3.1,  speed: 0.72, phase: 0.5,  tiltX: 0.05, tiltZ: -0.04, ring: null, orbitColor: 0xff6b35 },
+      { key: 'earth',   type: 0, radius: 0.48, orbit: 4.8,  speed: 0.46, phase: 2.1,  tiltX: -0.04, tiltZ: 0.05, ring: null, moon: true, orbitColor: 0x38bdf8 },
+      { key: 'ice',     type: 2, radius: 0.42, orbit: 6.6,  speed: 0.33, phase: 4.0,  tiltX: 0.08, tiltZ: 0.06,  ring: { inner: 0.58, outer: 0.9, colA: 0x67e8f9, colB: 0x818cf8 }, orbitColor: 0x67e8f9 },
+      { key: 'saturn',  type: 3, radius: 0.76, orbit: 9.0,  speed: 0.22, phase: 5.2,  tiltX: -0.06, tiltZ: -0.07, ring: { inner: 1.0, outer: 1.75, colA: 0xfde68a, colB: 0xf472b6 }, orbitColor: 0xfbbf24 },
+      { key: 'emerald', type: 4, radius: 0.64, orbit: 11.4, speed: 0.15, phase: 1.1,  tiltX: 0.07, tiltZ: -0.05, ring: null, orbitColor: 0x34d399 },
+    ];
+
+    const orbitMaterials = [];
+    const planets = {};
+
+    for (const def of planetDefs) {
+      orbitMaterials.push(addOrbitLine(def.orbit, def.tiltX, def.tiltZ, def.orbitColor));
+      const pivot = new THREE.Group();
+      pivot.rotation.set(def.tiltX, 0, def.tiltZ);
+      solarGroup.add(pivot);
+
+      const holder = new THREE.Group();
+      pivot.add(holder);
+
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(def.radius, 36, 36),
+        createPlanetMaterial(def.type)
+      );
+      holder.add(mesh);
+
+      if (def.ring) {
+        const ringGeo = new THREE.RingGeometry(def.ring.inner, def.ring.outer, 64);
+        const ringMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uVis: sharedSolarVis,
+            uColA: { value: new THREE.Color(def.ring.colA) },
+            uColB: { value: new THREE.Color(def.ring.colB) },
+            uInner: { value: def.ring.inner },
+            uOuter: { value: def.ring.outer },
+          },
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          vertexShader: /* glsl */ `
+            varying vec3 vPos;
+            void main() {
+              vPos = position;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uVis;
+            uniform vec3 uColA;
+            uniform vec3 uColB;
+            uniform float uInner;
+            uniform float uOuter;
+            varying vec3 vPos;
+            void main() {
+              float r = length(vPos.xy);
+              float t = clamp((r - uInner) / (uOuter - uInner), 0.0, 1.0);
+              float bands = 0.55 + 0.45 * sin(t * 28.0);
+              float fade = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.82, 1.0, t));
+              vec3 col = mix(uColA, uColB, t);
+              gl_FragColor = vec4(col, bands * fade * 0.72 * uVis);
+            }
+          `,
+        });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI * 0.38;
+        ringMesh.rotation.y = 0.25;
+        holder.add(ringMesh);
+      }
+
+      let moonMesh = null;
+      if (def.moon) {
+        moonMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 18, 18),
+          new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.9 })
+        );
+        holder.add(moonMesh);
+      }
+
+      planets[def.key] = { def, holder, mesh, moonMesh, worldPos: new THREE.Vector3() };
+    }
+
+    // =========================================================
+    // GPU PARTICLE GALAXY + PORTAL + CUSTOM 3D TEXT
+    // =========================================================
     function sampleTextPoints(str, count) {
       const off = document.createElement('canvas');
       off.width = 1024;
@@ -238,8 +608,7 @@
       const pts = [];
       for (let y = 0; y < off.height; y += 2) {
         for (let x = 0; x < off.width; x += 2) {
-          const alpha = img[(y * off.width + x) * 4 + 3];
-          if (alpha > 128) pts.push(x, y);
+          if (img[(y * off.width + x) * 4 + 3] > 128) pts.push(x, y);
         }
       }
 
@@ -249,9 +618,9 @@
       const scale = 13.5 / off.width;
       for (let i = 0; i < count; i++) {
         const pick = Math.floor(rText() * (pts.length / 2)) * 2;
-        const px = pts[pick] - off.width / 2 + (rText() - 0.5) * 1.6;
-        const py = -(pts[pick + 1] - off.height / 2) + (rText() - 0.5) * 1.6;
-        const pz = (rText() - 0.5) * 0.42;
+        const px = pts[pick] - off.width / 2 + (rText() - 0.5) * 1.5;
+        const py = -(pts[pick + 1] - off.height / 2) + (rText() - 0.5) * 1.5;
+        const pz = (rText() - 0.5) * 0.4;
         out[i * 3] = px * scale;
         out[i * 3 + 1] = py * scale + 0.15;
         out[i * 3 + 2] = pz;
@@ -259,29 +628,26 @@
       return out;
     }
 
-    // Build main particle system attributes
     const aOrigin = new Float32Array(COUNT * 3);
     const aGalaxy = new Float32Array(COUNT * 3);
     const aPortal = new Float32Array(COUNT * 3);
     const aBurst = new Float32Array(COUNT * 3);
-    const aMeta = new Float32Array(COUNT * 4); // x: seed, y: size, z: arm/color mix, w: isTextParticle
+    const aMeta = new Float32Array(COUNT * 4);
 
     const branches = 5;
-    const maxRadius = 11.5;
+    const maxRadius = 13.5;
 
     for (let i = 0; i < COUNT; i++) {
-      // 1. Singularity origin (tiny glowing core sphere)
-      const r0 = Math.pow(rand(), 1.6) * 0.85;
+      const r0 = Math.pow(rand(), 1.6) * 1.3;
       const th0 = rand() * Math.PI * 2;
       const ph0 = Math.acos(2 * rand() - 1);
       aOrigin[i * 3] = r0 * Math.sin(ph0) * Math.cos(th0);
       aOrigin[i * 3 + 1] = r0 * Math.cos(ph0);
       aOrigin[i * 3 + 2] = r0 * Math.sin(ph0) * Math.sin(th0);
 
-      // 2. Spiral nebula galaxy
-      const rad = Math.pow(rand(), 1.35) * maxRadius;
+      const rad = 1.9 + Math.pow(rand(), 1.35) * (maxRadius - 1.9);
       const branchAngle = ((i % branches) / branches) * Math.PI * 2;
-      const spinAngle = rad * 0.72;
+      const spinAngle = rad * 0.65;
       const scatter = Math.pow(rand(), 2.2) * (0.45 + rad * 0.12) * (rand() < 0.5 ? 1 : -1);
       const scatterY = Math.pow(rand(), 2.5) * (0.28 + rad * 0.06) * (rand() < 0.5 ? 1 : -1);
       const ang = branchAngle + spinAngle;
@@ -289,16 +655,13 @@
       aGalaxy[i * 3 + 1] = scatterY;
       aGalaxy[i * 3 + 2] = Math.sin(ang) * rad + (rand() - 0.5) * (0.35 + rad * 0.1);
 
-      // 3. Portal target (ring + inner swirl for non-text particles; text gets overwritten below)
       const ringAng = rand() * Math.PI * 2;
-      const torusR = 5.4 + (rand() - 0.5) * 1.15;
-      const ringTilt = (rand() - 0.5) * 0.55;
+      const torusR = 5.6 + (rand() - 0.5) * 1.15;
       aPortal[i * 3] = Math.cos(ringAng) * torusR;
       aPortal[i * 3 + 1] = Math.sin(ringAng) * torusR;
-      aPortal[i * 3 + 2] = ringTilt + Math.sin(ringAng * 3.0) * 0.25;
+      aPortal[i * 3 + 2] = (rand() - 0.5) * 0.55 + Math.sin(ringAng * 3.0) * 0.25;
 
-      // 4. Supernova outward burst
-      const bR = 10.0 + rand() * 18.0;
+      const bR = 11.0 + rand() * 19.0;
       const bTh = rand() * Math.PI * 2;
       const bPh = Math.acos(2 * rand() - 1);
       aBurst[i * 3] = bR * Math.sin(bPh) * Math.cos(bTh);
@@ -306,20 +669,9 @@
       aBurst[i * 3 + 2] = bR * Math.sin(bPh) * Math.sin(bTh);
 
       aMeta[i * 4] = rand();
-      aMeta[i * 4 + 1] = 0.65 + rand() * 1.45;
-      aMeta[i * 4 + 2] = Math.min(1.0, rad / maxRadius);
+      aMeta[i * 4 + 1] = 0.6 + rand() * 1.4;
+      aMeta[i * 4 + 2] = Math.min(1.0, (rad - 1.9) / (maxRadius - 1.9));
       aMeta[i * 4 + 3] = i < TEXT_COUNT ? 1.0 : 0.0;
-    }
-
-    // Apply constellation text coordinates into first TEXT_COUNT particles of aPortal
-    function applyTextTargets(str) {
-      const textPts = sampleTextPoints(str, TEXT_COUNT);
-      for (let i = 0; i < TEXT_COUNT; i++) {
-        aPortal[i * 3] = textPts[i * 3];
-        aPortal[i * 3 + 1] = textPts[i * 3 + 1];
-        aPortal[i * 3 + 2] = textPts[i * 3 + 2];
-      }
-      geo.attributes.aPortal.needsUpdate = true;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -329,10 +681,20 @@
     geo.setAttribute('aPortal', new THREE.BufferAttribute(aPortal, 3));
     geo.setAttribute('aBurst', new THREE.BufferAttribute(aBurst, 3));
     geo.setAttribute('aMeta', new THREE.BufferAttribute(aMeta, 4));
+
+    function applyTextTargets(str) {
+      const textPts = sampleTextPoints(str, TEXT_COUNT);
+      for (let i = 0; i < TEXT_COUNT; i++) {
+        aPortal[i * 3] = textPts[i * 3];
+        aPortal[i * 3 + 1] = textPts[i * 3 + 1];
+        aPortal[i * 3 + 2] = textPts[i * 3 + 2];
+      }
+      geo.attributes.aPortal.needsUpdate = true;
+    }
     applyTextTargets(displayText);
 
     const uniforms = {
-      uTime: { value: 0 },
+      uTime: sharedTime,
       uPixelRatio: { value: renderer.getPixelRatio() },
       uGalaxyW: { value: 0 },
       uPortalW: { value: 0 },
@@ -340,110 +702,95 @@
       uSpin: { value: 0 },
     };
 
-    const vertexShader = /* glsl */ `
-      attribute vec3 aOrigin;
-      attribute vec3 aGalaxy;
-      attribute vec3 aPortal;
-      attribute vec3 aBurst;
-      attribute vec4 aMeta;
-
-      uniform float uTime;
-      uniform float uPixelRatio;
-      uniform float uGalaxyW;
-      uniform float uPortalW;
-      uniform float uBurstW;
-      uniform float uSpin;
-
-      varying float vMix;
-      varying float vText;
-      varying float vTwinkle;
-
-      mat2 rot2(float a) {
-        float c = cos(a), s = sin(a);
-        return mat2(c, -s, s, c);
-      }
-
-      void main() {
-        float seed = aMeta.x;
-        float sizeScale = aMeta.y;
-        float radialMix = aMeta.z;
-        float isText = aMeta.w;
-
-        // Spin galaxy gently around Y
-        vec3 gal = aGalaxy;
-        float rXZ = length(gal.xz);
-        float galAngle = uSpin * (1.25 - 0.55 * radialMix);
-        gal.xz = rot2(galAngle) * gal.xz;
-        gal.y += sin(uTime * 1.4 + seed * 6.2831 + rXZ * 0.6) * 0.14 * uGalaxyW;
-
-        // Portal ring spins slightly, while text gently breathes in front
-        vec3 port = aPortal;
-        if (isText < 0.5) {
-          port.xy = rot2(-uTime * 0.45 + seed * 0.2) * port.xy;
-          port.z += sin(uTime * 2.2 + seed * 12.0) * 0.16;
-        } else {
-          port.z += sin(uTime * 2.0 + port.x * 0.7) * 0.08;
-        }
-
-        // Morph smoothly across the 4 stages
-        vec3 pos = mix(aOrigin, gal, uGalaxyW);
-        pos = mix(pos, port, uPortalW);
-        pos = mix(pos, aBurst, uBurstW);
-
-        // Micro orbital shimmer
-        pos.x += sin(uTime * 1.6 + seed * 20.0) * 0.04 * (1.0 - uPortalW * isText * 0.7);
-        pos.y += cos(uTime * 1.3 + seed * 18.0) * 0.04 * (1.0 - uPortalW * isText * 0.7);
-
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-
-        float baseSize = mix(17.0, 25.0, isText * uPortalW) * sizeScale;
-        gl_PointSize = clamp(baseSize * uPixelRatio / max(-mvPosition.z, 1.0), 1.0, 26.0);
-
-        vMix = radialMix;
-        vText = isText * uPortalW;
-        vTwinkle = 0.7 + 0.3 * sin(uTime * 3.5 + seed * 40.0);
-      }
-    `;
-
-    const fragmentShader = /* glsl */ `
-      varying float vMix;
-      varying float vText;
-      varying float vTwinkle;
-
-      void main() {
-        vec2 uv = gl_PointCoord - vec2(0.5);
-        float d = length(uv);
-        if (d > 0.5) discard;
-
-        float glow = pow(1.0 - d * 2.0, 2.2);
-
-        vec3 coreCol = vec3(1.0, 0.84, 0.45);    // warm gold core
-        vec3 midCol  = vec3(0.68, 0.34, 0.98);   // nebula violet
-        vec3 edgeCol = vec3(0.22, 0.86, 0.98);   // electric cyan
-        vec3 textCol = vec3(0.88, 0.97, 1.0);    // bright ice-cyan starlight
-
-        vec3 col = mix(coreCol, midCol, smoothstep(0.0, 0.48, vMix));
-        col = mix(col, edgeCol, smoothstep(0.45, 1.0, vMix));
-        col = mix(col, textCol, vText * 0.88);
-
-        gl_FragColor = vec4(col * (1.15 + vText * 0.65) * vTwinkle, glow * 0.95);
-      }
-    `;
-
     const mat = new THREE.ShaderMaterial({
       uniforms,
-      vertexShader,
-      fragmentShader,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 aOrigin;
+        attribute vec3 aGalaxy;
+        attribute vec3 aPortal;
+        attribute vec3 aBurst;
+        attribute vec4 aMeta;
+
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform float uGalaxyW;
+        uniform float uPortalW;
+        uniform float uBurstW;
+        uniform float uSpin;
+
+        varying float vMix;
+        varying float vText;
+        varying float vTwinkle;
+
+        mat2 rot2(float a) {
+          float c = cos(a), s = sin(a);
+          return mat2(c, -s, s, c);
+        }
+
+        void main() {
+          float seed = aMeta.x;
+          float sizeScale = aMeta.y;
+          float radialMix = aMeta.z;
+          float isText = aMeta.w;
+
+          vec3 gal = aGalaxy;
+          float rXZ = length(gal.xz);
+          gal.xz = rot2(uSpin * (1.2 - 0.5 * radialMix)) * gal.xz;
+          gal.y += sin(uTime * 1.4 + seed * 6.2831 + rXZ * 0.5) * 0.14 * uGalaxyW;
+
+          vec3 port = aPortal;
+          if (isText < 0.5) {
+            port.xy = rot2(-uTime * 0.45 + seed * 0.2) * port.xy;
+            port.z += sin(uTime * 2.2 + seed * 12.0) * 0.16;
+          } else {
+            port.z += sin(uTime * 2.0 + port.x * 0.7) * 0.08;
+          }
+
+          vec3 pos = mix(aOrigin, gal, uGalaxyW);
+          pos = mix(pos, port, uPortalW);
+          pos = mix(pos, aBurst, uBurstW);
+
+          vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+
+          float baseSize = mix(15.0, 24.0, isText * uPortalW) * sizeScale;
+          gl_PointSize = clamp(baseSize * uPixelRatio / max(-mvPosition.z, 1.0), 1.0, 24.0);
+
+          vMix = radialMix;
+          vText = isText * uPortalW;
+          vTwinkle = 0.7 + 0.3 * sin(uTime * 3.5 + seed * 40.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vMix;
+        varying float vText;
+        varying float vTwinkle;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float glow = pow(1.0 - d * 2.0, 2.2);
+
+          vec3 coreCol = vec3(1.0, 0.84, 0.45);
+          vec3 midCol  = vec3(0.68, 0.34, 0.98);
+          vec3 edgeCol = vec3(0.22, 0.86, 0.98);
+          vec3 textCol = vec3(0.9, 0.98, 1.0);
+
+          vec3 col = mix(coreCol, midCol, smoothstep(0.0, 0.48, vMix));
+          col = mix(col, edgeCol, smoothstep(0.45, 1.0, vMix));
+          col = mix(col, textCol, vText * 0.9);
+          gl_FragColor = vec4(col * (1.05 + vText * 0.7) * vTwinkle, glow * 0.88);
+        }
+      `,
     });
+    scene.add(new THREE.Points(geo, mat));
 
-    const points = new THREE.Points(geo, mat);
-    scene.add(points);
-
-    // Stage timing helpers
+    // =========================================================
+    // TIMELINE, SOLAR MODE & PLANET CAMERA FOCUS
+    // =========================================================
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
     const smoothstep = (a, b, x) => {
       const t = clamp01((x - a) / (b - a));
@@ -451,45 +798,118 @@
     };
 
     const stageEls = [...document.querySelectorAll('#stages i')];
+    const chipEls = [...document.querySelectorAll('.p-chip')];
     let simTime = 0;
     let paused = false;
-    let lastNow = performance.now();
+    let solarMode = false;
+    let focusTarget = 'system';
     let userControlling = false;
+    let lastNow = performance.now();
 
     controls.addEventListener('start', () => { userControlling = true; });
 
     function updateStageHud(t) {
-      const idx = t < 4 ? 0 : t < 11 ? 1 : t < 18.5 ? 2 : 3;
+      const idx = solarMode ? 1 : (t < 3.5 ? 0 : t < 12.5 ? 1 : t < 20 ? 2 : 3);
       stageEls.forEach((el, i) => {
         el.classList.toggle('on', i === idx);
         el.classList.toggle('done', i < idx);
       });
     }
 
-    function updateWeights(t) {
-      const wGal = smoothstep(1.2, 5.2, t);
-      const wPortalIn = smoothstep(10.5, 13.8, t);
-      const wPortalOut = 1.0 - smoothstep(18.0, 20.2, t);
-      const wBurst = smoothstep(18.2, 21.8, t) * (1.0 - smoothstep(22.4, 24.0, t));
+    function setFocusChip(target) {
+      focusTarget = target;
+      chipEls.forEach((el) => el.classList.toggle('active', el.dataset.target === target));
+      userControlling = false;
+      if (target !== 'system') {
+        solarMode = true;
+      }
+    }
 
-      uniforms.uGalaxyW.value = wGal;
-      uniforms.uPortalW.value = wPortalIn * wPortalOut;
-      uniforms.uBurstW.value = wBurst;
-      uniforms.uSpin.value = t * 0.24;
+    chipEls.forEach((chip) => {
+      chip.addEventListener('click', () => setFocusChip(chip.dataset.target));
+    });
+
+    function updatePlanets(timeSec, vis) {
+      sharedSolarVis.value = vis;
+      solarGroup.visible = vis > 0.01;
+      sunMesh.rotation.y = timeSec * 0.14;
+      for (const om of orbitMaterials) om.opacity = 0.22 * vis;
+
+      for (const key of Object.keys(planets)) {
+        const p = planets[key];
+        const a = p.def.phase + timeSec * p.def.speed;
+        p.holder.position.set(Math.cos(a) * p.def.orbit, 0, Math.sin(a) * p.def.orbit);
+        p.mesh.rotation.y = timeSec * 0.55;
+        if (p.moonMesh) {
+          p.moonMesh.position.set(Math.cos(timeSec * 1.9) * 0.85, 0.08 * Math.sin(timeSec * 1.9), Math.sin(timeSec * 1.9) * 0.85);
+        }
+        p.holder.getWorldPosition(p.worldPos);
+      }
+    }
+
+    const desiredTarget = new THREE.Vector3();
+    const desiredCamPos = new THREE.Vector3();
+
+    function updateScene(t, realTime) {
+      if (solarMode) {
+        uniforms.uGalaxyW.value = 1.0;
+        uniforms.uPortalW.value = 0.0;
+        uniforms.uBurstW.value = 0.0;
+        uniforms.uSpin.value = realTime * 0.12;
+        updatePlanets(realTime, 1.0);
+      } else {
+        const wGal = smoothstep(1.0, 4.5, t);
+        const wPortalIn = smoothstep(12.2, 15.0, t);
+        const wPortalOut = 1.0 - smoothstep(19.5, 21.8, t);
+        const wPortal = wPortalIn * wPortalOut;
+        const wBurst = smoothstep(20.0, 23.5, t) * (1.0 - smoothstep(24.3, 26.0, t));
+
+        uniforms.uGalaxyW.value = wGal;
+        uniforms.uPortalW.value = wPortal;
+        uniforms.uBurstW.value = wBurst;
+        uniforms.uSpin.value = t * 0.22;
+
+        // Sun & planets shine brightly during Stages 1–2, dim gently during Portal text so text pops
+        const solarVis = (1.0 - wPortal * 0.85) * (1.0 - wBurst * 0.7);
+        updatePlanets(realTime, solarVis);
+      }
 
       if (!userControlling) {
-        // Gentle cinematic camera sweep
-        const angle = t * 0.14;
-        const radius = 21.0 - 5.5 * smoothstep(9.0, 14.5, t) + 7.5 * smoothstep(18.0, 23.0, t);
-        const height = 9.5 - 7.8 * smoothstep(9.5, 14.0, t) + 4.5 * smoothstep(18.0, 23.0, t);
-        camera.position.set(Math.sin(angle) * radius, height, Math.cos(angle) * radius);
-        camera.lookAt(0, 0.15, 0);
+        if (focusTarget === 'sun') {
+          desiredTarget.set(0, 0, 0);
+          desiredCamPos.set(Math.sin(realTime * 0.2) * 5.2, 1.8, Math.cos(realTime * 0.2) * 5.2);
+          controls.target.lerp(desiredTarget, 0.08);
+          camera.position.lerp(desiredCamPos, 0.08);
+        } else if (focusTarget !== 'system' && planets[focusTarget]) {
+          const p = planets[focusTarget];
+          desiredTarget.copy(p.worldPos);
+          const dist = p.def.radius * 4.4 + 1.2;
+          const dir = p.worldPos.clone().normalize();
+          desiredCamPos.copy(p.worldPos).addScaledVector(dir, dist).add(new THREE.Vector3(0, p.def.radius * 1.4 + 0.4, 0));
+          controls.target.lerp(desiredTarget, 0.1);
+          camera.position.lerp(desiredCamPos, 0.08);
+        } else if (solarMode) {
+          desiredTarget.set(0, 0, 0);
+          const ang = realTime * 0.12;
+          desiredCamPos.set(Math.sin(ang) * 20, 8.5, Math.cos(ang) * 20);
+          controls.target.lerp(desiredTarget, 0.06);
+          camera.position.lerp(desiredCamPos, 0.06);
+        } else {
+          desiredTarget.set(0, 0.1, 0);
+          const ang = t * 0.15;
+          const radius = 22.5 - 6.0 * smoothstep(11.5, 16.0, t) + 7.5 * smoothstep(19.5, 24.5, t);
+          const height = 10.5 - 8.5 * smoothstep(11.5, 16.0, t) + 5.0 * smoothstep(19.5, 24.5, t);
+          desiredCamPos.set(Math.sin(ang) * radius, height, Math.cos(ang) * radius);
+          controls.target.lerp(desiredTarget, 0.08);
+          camera.position.lerp(desiredCamPos, 0.08);
+        }
       }
     }
 
     function resetSequence(startAt = 0) {
+      solarMode = false;
+      setFocusChip('system');
       simTime = startAt;
-      userControlling = false;
       paused = false;
     }
 
@@ -498,12 +918,20 @@
       if (!next) return;
       displayText = next;
       applyTextTargets(displayText);
-      // Jump straight to Portal stage so user sees the new text immediately
-      resetSequence(11.2);
+      resetSequence(13.2);
     });
 
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('applyBtn').click();
+    });
+
+    document.getElementById('solarBtn').addEventListener('click', () => {
+      solarMode = !solarMode;
+      if (solarMode) {
+        setFocusChip('system');
+      } else {
+        resetSequence(0);
+      }
     });
 
     document.getElementById('replayBtn').addEventListener('click', () => resetSequence(0));
@@ -518,15 +946,16 @@
       } else if (e.key === 'h' || e.key === 'H') {
         document.getElementById('hud').classList.toggle('hidden');
         document.getElementById('controls').classList.toggle('hidden');
+        document.getElementById('planetBar').classList.toggle('hidden');
         document.getElementById('hint').classList.toggle('hidden');
       } else if (e.key === '1') {
         resetSequence(0.2);
       } else if (e.key === '2') {
-        resetSequence(5.5);
+        resetSequence(6.0);
       } else if (e.key === '3') {
-        resetSequence(12.0);
+        resetSequence(13.8);
       } else if (e.key === '4') {
-        resetSequence(18.6);
+        resetSequence(20.6);
       }
     });
 
@@ -543,12 +972,13 @@
       requestAnimationFrame(animate);
       const dt = Math.min((now - lastNow) / 1000, 0.05);
       lastNow = now;
+      const realTime = now * 0.001;
 
       if (!paused) {
         simTime = (simTime + dt) % DURATION;
       }
-      uniforms.uTime.value = now * 0.001;
-      updateWeights(simTime);
+      sharedTime.value = realTime;
+      updateScene(simTime, realTime);
       updateStageHud(simTime);
       controls.update();
       composer.render();
