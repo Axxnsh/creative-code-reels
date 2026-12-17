@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Code Reels · Axxnsh</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --card: #10121b;
+      --border: #1e2333;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f472b6;
+      --accent-soft: rgba(244, 114, 182, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #15192b 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: 40px 20px 64px;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 36px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #36415c;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      color: #0b0d14;
+      transition: opacity 0.15s ease;
+    }
+    a.btn:hover { opacity: 0.9; }
+    a.btn.secondary {
+      background: #1a1f2e;
+      color: #e5e7eb;
+      border: 1px solid #2b3248;
+    }
+    footer {
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+    footer a { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Creative Code Reels ✨</h1>
+      <p>Interactive WebGL, Three.js &amp; GLSL shader animations — running live on GitHub Pages.</p>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div>
+          <span class="tag">React Three Fiber · GLSL</span>
+          <h2>🌹 Love Words Flower</h2>
+          <p class="desc">A 3D peony-rose made from ~23,000 "I love you" sentences across 117 languages that blooms over a glossy mirror.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./love-words-flower/love-flower-standalone.html">Open Demo</a>
+          <a class="btn secondary" href="./love-words-flower/love-flower-standalone.html?seek=26">Full Bloom</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">Three.js · Procedural</span>
+          <h2>🌸 Code Sakura</h2>
+          <p class="desc">A 3D cherry-blossom tree growing in 4 stages: glowing code skeleton, wood branches, pink blossoms, and falling petals.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./code-sakura/code-sakura.html">Open Demo</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">Three.js · Boids + GLSL</span>
+          <h2>❤️ Love Heart (TD)</h2>
+          <p class="desc">4,000 wireframe birds dissolve into 460,000 particles to form a multilingual 3D heart before crumbling to dust.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./love-heart-td/">Open Demo</a>
+          <a class="btn secondary" href="./love-heart-td/?t=10">Jump 10s</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">React Three Fiber · Particles</span>
+          <h2>💐 Particle Rose Bouquet</h2>
+          <p class="desc">36 red roses built from ~460,000 particles blooming in rings from tiny buds while swaying in the wind.</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./particle-rose-bouquet/rose-bouquet-standalone.html">Open Demo</a>
+          <a class="btn secondary" href="./particle-rose-bouquet/rose-bouquet-standalone.html?t=21">Peak Bloom</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">React Three Fiber · Day/Night</span>
+          <h2>🌷 Her Garden</h2>
+          <p class="desc">A 20s valley reel transitioning from golden hour to starry night with glowing flowers and fireflies writing "for you".</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="./her-garden/?reel&code&q=low">Reel (Smooth)</a>
+          <a class="btn secondary" href="./her-garden/?reel&code">High Quality</a>
+          <a class="btn secondary" href="./her-garden/?q=low">Interactive</a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Source on <a href="https://github.com/Axxnsh/creative-code-reels" target="_blank" rel="noreferrer">GitHub · Axxnsh/creative-code-reels</a> · Original reels by Arpita Tech AI
+    </footer>
+  </div>
+</body>
+</html>
