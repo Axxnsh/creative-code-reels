@@ -19,3 +19,5 @@ Or, in VS Code, right-click `index.html` → **Open with Live Server**. In the b
 
 ## How it works
 `grow(pos, dir, len, depth)` calls itself: each branch splits into 2–3 smaller bent branches until depth 10, and the tips become blossoms. Branches are drawn as glowing green lines first, then fade into wood while blossoms and petals pop in. UnrealBloomPass gives the glow.
+
+Made by **[Axxnsh](https://github.com/Axxnsh)**

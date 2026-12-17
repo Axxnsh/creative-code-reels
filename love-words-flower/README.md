@@ -55,3 +55,5 @@ troika doesn't apply full OpenType shaping to Indic and Southeast Asian scripts,
 - Density: `buildFlower(..., { density })` in `App.jsx` (phones use 0.6 automatically)
 - Timing and camera: `growthTimeline.js`
 - Mirror: `ReflectiveFloor.jsx` (`mixStrength`, `blur`, `mixBlur`)
+
+Made by **[Axxnsh](https://github.com/Axxnsh)**

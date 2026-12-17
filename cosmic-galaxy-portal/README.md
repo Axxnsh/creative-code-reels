@@ -18,3 +18,5 @@ An original 3D GPU particle & procedural GLSL planet animation built with **Thre
 - **Planet Chips:** Click any planet (**☀️ Sun**, **🌋 Obsidian Lava**, **🌍 Earth**, **💎 Diamond Ice**, **🪐 Crystal Ringed**, **🔮 Aurora Giant**, **🩸 Ruby Pulsar**) to zoom onto it anytime.
 - **Text box + Morph:** Type any custom word (`?text=YOURNAME` also works).
 - **`Space`:** Pause · **`R`:** Replay · **`H`:** Hide HUD · **`1`–`4`:** Jump stages
+
+Made by **[Axxnsh](https://github.com/Axxnsh)**

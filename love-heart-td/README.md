@@ -42,4 +42,4 @@ This renders every frame in order and saves `love_heart_td.mp4`, identical to th
 - **Timing:** `TD0…VAN1` (dissolve, assemble, crumble) and the `KEYS` camera path.
 - **Your own words:** edit `phrases.json` (`[language, text, script]`).
 
-Made by **Arpita Tech AI**. If you make your own version, tag me.
+Made by **[Axxnsh](https://github.com/Axxnsh)**.

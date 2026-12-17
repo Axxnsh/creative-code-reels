@@ -44,7 +44,4 @@ A 20-second 3D reel made entirely with code (React + Three.js / React Three Fibe
 
 A 3D cherry-blossom tree that grows out of code: green glowing skeleton → wood → pink blossoms → falling petals. Just double-click `code-sakura/code-sakura.html`, no install needed. Drag to rotate, scroll to zoom.
 
-More projects coming soon. Follow **Arpita Tech AI** on Instagram.
-
-## Credits
-Made by **Arpita Tech AI**. If you use or remix this code, a shout-out is appreciated. Fonts keep their own licenses (SIL Open Font License).
+Made by **[Axxnsh](https://github.com/Axxnsh)**. Fonts keep their own open licenses (SIL Open Font License).

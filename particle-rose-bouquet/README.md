@@ -35,3 +35,5 @@ src/shaders/bouquetShaders.js  petal surfaces, bloom, wind, colour, round dots
 src/timeline.js            GSAP 30 s story + camera moves
 src/exporter.js            WebCodecs H.264 -> MP4 (MediaRecorder fallback)
 ```
+
+Made by **[Axxnsh](https://github.com/Axxnsh)**
