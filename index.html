@@ -3,193 +3,721 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creative Code Reels · Axxnsh</title>
+  <title>Axxnsh/creative-code-reels: Creative coding and Three.js animations collection</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #07080d;
-      --card: #10121b;
-      --border: #1e2333;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f472b6;
-      --accent-soft: rgba(244, 114, 182, 0.14);
+      --bg-canvas: #0d1117;
+      --bg-header: #010409;
+      --bg-subtle: #161b22;
+      --bg-hover: #1f242c;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --fg-default: #e6edf3;
+      --fg-muted: #8b949e;
+      --fg-accent: #58a6ff;
+      --btn-green: #238636;
+      --btn-green-hover: #2ea043;
+      --btn-default: #21262d;
+      --btn-default-hover: #30363d;
+      --underline-orange: #f78166;
+      --topic-bg: rgba(56, 139, 253, 0.12);
+      --mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #15192b 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      padding: 40px 20px 64px;
-    }
-    .wrap {
-      max-width: 1020px;
-      margin: 0 auto;
-    }
-    header {
-      margin-bottom: 36px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 4vw, 40px);
-      letter-spacing: -0.02em;
-    }
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.6;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: #36415c;
-    }
-    .tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-    }
-    .desc {
-      margin: 0;
-      color: var(--muted);
+      background: var(--bg-canvas);
+      color: var(--fg-default);
+      font-family: var(--sans);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
-    .actions {
+
+    a {
+      color: var(--fg-accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* Top GitHub Header */
+    .gh-topbar {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px 0;
+    }
+
+    .gh-topbar-row {
+      max-width: 1280px;
+      margin: 0 auto;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
+      padding-bottom: 14px;
     }
-    a.btn {
+
+    .gh-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      flex-wrap: wrap;
+    }
+
+    .gh-logo {
+      fill: var(--fg-default);
+      flex-shrink: 0;
+    }
+
+    .gh-owner { color: var(--fg-accent); font-weight: 400; }
+    .gh-slash { color: var(--fg-muted); }
+    .gh-repo { color: var(--fg-default); font-weight: 600; }
+
+    .gh-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      line-height: 18px;
+    }
+
+    .gh-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gh-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--fg-default);
+      background: var(--btn-default);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
       text-decoration: none;
+      white-space: nowrap;
+    }
+    .gh-btn:hover {
+      background: var(--btn-default-hover);
+      text-decoration: none;
+    }
+
+    .gh-btn-primary {
+      background: var(--btn-green);
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .gh-btn-primary:hover {
+      background: var(--btn-green-hover);
+    }
+
+    /* Repo Navigation Tabs */
+    .gh-tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .gh-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      color: var(--fg-default);
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .gh-tab:hover {
+      background: rgba(177, 186, 196, 0.08);
+      border-radius: 6px 6px 0 0;
+      text-decoration: none;
+    }
+    .gh-tab.active {
+      font-weight: 600;
+      border-bottom-color: var(--underline-orange);
+    }
+    .gh-tab svg { fill: var(--fg-muted); }
+    .gh-tab.active svg { fill: var(--fg-default); }
+
+    /* Main Container */
+    .gh-main {
+      max-width: 1280px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 296px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Branch toolbar */
+    .gh-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .gh-branch-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gh-meta-count {
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+
+    /* File Tree Table */
+    .gh-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      margin-bottom: 20px;
+    }
+
+    .gh-box-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .gh-commit-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .gh-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #238636, #58a6ff);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .gh-commit-msg {
+      color: var(--fg-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gh-commit-meta {
+      color: var(--fg-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .gh-file-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 240px) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      border-top: 1px solid var(--border-muted);
+      transition: background 0.12s ease;
+    }
+    .gh-file-row:first-of-type { border-top: none; }
+    .gh-file-row:hover { background: var(--bg-subtle); }
+
+    .gh-file-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      min-width: 0;
+    }
+    .gh-file-name a {
+      color: var(--fg-default);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gh-file-name a:hover { color: var(--fg-accent); }
+
+    .icon-dir { fill: #54aeff; flex-shrink: 0; }
+    .icon-file { fill: var(--fg-muted); flex-shrink: 0; }
+
+    .gh-file-desc {
+      color: var(--fg-muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gh-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .gh-demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      color: #ffffff;
+      background: var(--btn-green);
+      border: 1px solid rgba(240, 246, 252, 0.1);
+      white-space: nowrap;
+    }
+    .gh-demo-pill:hover {
+      background: var(--btn-green-hover);
+      text-decoration: none;
+    }
+
+    .gh-demo-pill.secondary {
+      background: var(--btn-default);
+      color: var(--fg-default);
+      border-color: var(--border);
+      font-weight: 500;
+    }
+    .gh-demo-pill.secondary:hover {
+      background: var(--btn-default-hover);
+    }
+
+    /* README Article */
+    .gh-readme-head {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 600;
-      padding: 9px 14px;
-      border-radius: 10px;
-      background: #f3f4f6;
-      color: #0b0d14;
-      transition: opacity 0.15s ease;
     }
-    a.btn:hover { opacity: 0.9; }
-    a.btn.secondary {
-      background: #1a1f2e;
-      color: #e5e7eb;
-      border: 1px solid #2b3248;
+
+    .markdown-body {
+      padding: 28px 32px;
+      font-size: 15px;
+      line-height: 1.65;
     }
-    footer {
-      margin-top: 40px;
-      color: var(--muted);
+
+    .markdown-body h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .markdown-body h2 {
+      font-size: 21px;
+      font-weight: 600;
+      margin: 28px 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .markdown-body p {
+      margin: 0 0 14px;
+      color: var(--fg-default);
+    }
+
+    .markdown-body code {
+      font-family: var(--mono);
+      font-size: 85%;
+      background: rgba(110, 118, 129, 0.28);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .markdown-body pre {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 0 0 16px;
+      font-family: var(--mono);
       font-size: 13px;
-      text-align: center;
+      line-height: 1.5;
     }
-    footer a { color: #cbd5e1; }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 14px;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .markdown-body th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    .markdown-body tr:nth-child(2n) td {
+      background: rgba(22, 27, 34, 0.55);
+    }
+
+    /* Right Sidebar */
+    .gh-sidebar section {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+    .gh-sidebar section:last-child { border-bottom: none; }
+
+    .gh-sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .gh-about-desc {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--fg-default);
+    }
+
+    .gh-about-link {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .gh-topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gh-topic {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-accent);
+      background: var(--topic-bg);
+      padding: 2px 10px;
+      border-radius: 999px;
+      line-height: 20px;
+    }
+
+    .gh-lang-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .gh-lang-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .gh-lang-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gh-lang-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    @media (max-width: 960px) {
+      .gh-main {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+      .gh-topbar { padding: 12px 14px 0; }
+      .gh-file-row {
+        grid-template-columns: 1fr auto;
+      }
+      .gh-file-desc { display: none; }
+      .markdown-body { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Creative Code Reels ✨</h1>
-      <p>Interactive WebGL, Three.js &amp; GLSL shader animations — running live on GitHub Pages.</p>
-    </header>
+  <header class="gh-topbar">
+    <div class="gh-topbar-row">
+      <div class="gh-breadcrumb">
+        <svg class="gh-logo" height="24" viewBox="0 0 16 16" width="24" aria-hidden="true">
+          <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
+        </svg>
+        <a class="gh-owner" href="https://github.com/Axxnsh" target="_blank" rel="noreferrer">Axxnsh</a>
+        <span class="gh-slash">/</span>
+        <a class="gh-repo" href="https://github.com/Axxnsh/creative-code-reels" target="_blank" rel="noreferrer">creative-code-reels</a>
+        <span class="gh-badge">Public</span>
+      </div>
 
-    <main class="grid">
-      <article class="card">
-        <div>
-          <span class="tag">React Three Fiber · GLSL</span>
-          <h2>🌹 Love Words Flower</h2>
-          <p class="desc">A 3D peony-rose made from ~23,000 "I love you" sentences across 117 languages that blooms over a glossy mirror.</p>
+      <div class="gh-top-actions">
+        <a class="gh-btn" href="https://github.com/Axxnsh/creative-code-reels" target="_blank" rel="noreferrer">
+          <svg height="14" viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true">
+            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path>
+          </svg>
+          Star on GitHub
+        </a>
+        <a class="gh-btn gh-btn-primary" href="https://github.com/Axxnsh/creative-code-reels/archive/refs/heads/main.zip" target="_blank" rel="noreferrer">
+          Code ↓ ZIP
+        </a>
+      </div>
+    </div>
+
+    <nav class="gh-tabs" aria-label="Repository navigation">
+      <a class="gh-tab active" href="#top">
+        <svg height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z"></path></svg>
+        Code
+      </a>
+      <a class="gh-tab" href="https://github.com/Axxnsh/creative-code-reels/actions" target="_blank" rel="noreferrer">
+        <svg height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"></path></svg>
+        Actions
+      </a>
+      <a class="gh-tab" href="https://github.com/Axxnsh/creative-code-reels/issues" target="_blank" rel="noreferrer">
+        <svg height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"></path></svg>
+        Issues
+      </a>
+    </nav>
+  </header>
+
+  <main class="gh-main" id="top">
+    <div>
+      <div class="gh-toolbar">
+        <div class="gh-branch-group">
+          <span class="gh-btn">
+            <svg height="14" viewBox="0 0 16 16" width="14" fill="#8b949e" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"></path></svg>
+            main
+          </span>
+          <span class="gh-meta-count">5 live demos · deployed via GitHub Pages</span>
         </div>
-        <div class="actions">
-          <a class="btn" href="./love-words-flower/love-flower-standalone.html">Open Demo</a>
-          <a class="btn secondary" href="./love-words-flower/love-flower-standalone.html?seek=26">Full Bloom</a>
+        <a class="gh-btn" href="https://github.com/Axxnsh/creative-code-reels" target="_blank" rel="noreferrer">View Repo Source</a>
+      </div>
+
+      <!-- Repository File Tree -->
+      <div class="gh-box">
+        <div class="gh-box-header">
+          <div class="gh-commit-author">
+            <span class="gh-avatar">A</span>
+            <strong>Axxnsh</strong>
+            <span class="gh-commit-msg">Creative code reels collection with live demos</span>
+          </div>
+          <span class="gh-commit-meta">main · live</span>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-dir" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/tree/main/code-sakura" target="_blank" rel="noreferrer">code-sakura</a>
+          </div>
+          <div class="gh-file-desc">3D cherry-blossom tree growing from code (skeleton → wood → petals)</div>
+          <div class="gh-row-actions">
+            <a class="gh-demo-pill" href="./code-sakura/code-sakura.html">▶ Live Demo</a>
+          </div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-dir" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/tree/main/her-garden" target="_blank" rel="noreferrer">her-garden</a>
+          </div>
+          <div class="gh-file-desc">Day-to-night 3D flower valley &amp; fireflies spelling "for you"</div>
+          <div class="gh-row-actions">
+            <a class="gh-demo-pill" href="./her-garden/?reel&code&q=low">▶ Reel</a>
+            <a class="gh-demo-pill secondary" href="./her-garden/?q=low">Interactive</a>
+          </div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-dir" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/tree/main/love-heart-td" target="_blank" rel="noreferrer">love-heart-td</a>
+          </div>
+          <div class="gh-file-desc">4,000 wireframe birds → 460k particles multilingual 3D heart</div>
+          <div class="gh-row-actions">
+            <a class="gh-demo-pill" href="./love-heart-td/">▶ Live Demo</a>
+          </div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-dir" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/tree/main/love-words-flower" target="_blank" rel="noreferrer">love-words-flower</a>
+          </div>
+          <div class="gh-file-desc">23,000 "I love you" sentences across 117 languages forming a rose</div>
+          <div class="gh-row-actions">
+            <a class="gh-demo-pill" href="./love-words-flower/love-flower-standalone.html">▶ Live Demo</a>
+          </div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-dir" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/tree/main/particle-rose-bouquet" target="_blank" rel="noreferrer">particle-rose-bouquet</a>
+          </div>
+          <div class="gh-file-desc">36 red roses made from ~460,000 particles blooming over 30s</div>
+          <div class="gh-row-actions">
+            <a class="gh-demo-pill" href="./particle-rose-bouquet/rose-bouquet-standalone.html">▶ Live Demo</a>
+          </div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-file" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg>
+            <a href="https://github.com/Axxnsh/creative-code-reels/blob/main/.gitignore" target="_blank" rel="noreferrer">.gitignore</a>
+          </div>
+          <div class="gh-file-desc">Ignore node_modules, dist, and local logs</div>
+          <div class="gh-row-actions"></div>
+        </div>
+
+        <div class="gh-file-row">
+          <div class="gh-file-name">
+            <svg class="icon-file" height="16" viewBox="0 0 16 16" width="16" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"></path></svg>
+            <a href="#readme">README.md</a>
+          </div>
+          <div class="gh-file-desc">Documentation and live demo shortcuts</div>
+          <div class="gh-row-actions"></div>
+        </div>
+      </div>
+
+      <!-- Rendered README -->
+      <article class="gh-box" id="readme">
+        <div class="gh-readme-head">
+          <svg height="16" viewBox="0 0 16 16" width="16" fill="#8b949e" aria-hidden="true"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"></path></svg>
+          README.md
+        </div>
+        <div class="markdown-body">
+          <h1>Creative Code Reels ✨</h1>
+          <p>Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, custom GLSL shaders).</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>What it does</th>
+                <th>Live Demo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="./love-words-flower/love-flower-standalone.html">love-words-flower</a></td>
+                <td>3D peony-rose made of ~23,000 "I love you" sentences in 117 languages</td>
+                <td><a href="./love-words-flower/love-flower-standalone.html">Open</a> · <a href="./love-words-flower/love-flower-standalone.html?seek=26">Full Bloom</a></td>
+              </tr>
+              <tr>
+                <td><a href="./code-sakura/code-sakura.html">code-sakura</a></td>
+                <td>3D cherry-blossom tree growing in 4 stages (skeleton → wood → blossoms → petals)</td>
+                <td><a href="./code-sakura/code-sakura.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><a href="./love-heart-td/">love-heart-td</a></td>
+                <td>4,000 wireframe birds dissolve into 460,000 particles forming a multilingual 3D heart</td>
+                <td><a href="./love-heart-td/">Open</a> · <a href="./love-heart-td/?t=10">10s</a></td>
+              </tr>
+              <tr>
+                <td><a href="./particle-rose-bouquet/rose-bouquet-standalone.html">particle-rose-bouquet</a></td>
+                <td>36 red roses made from ~460,000 particles blooming over 30 seconds</td>
+                <td><a href="./particle-rose-bouquet/rose-bouquet-standalone.html">Open</a> · <a href="./particle-rose-bouquet/rose-bouquet-standalone.html?t=21">21s</a></td>
+              </tr>
+              <tr>
+                <td><a href="./her-garden/?reel&code&q=low">her-garden</a></td>
+                <td>20s valley reel: golden hour to night, glowing flowers, fireflies writing "for you"</td>
+                <td><a href="./her-garden/?reel&code&q=low">Smooth</a> · <a href="./her-garden/?reel&code">High</a> · <a href="./her-garden/?q=low">Interactive</a></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Run locally</h2>
+          <pre>git clone https://github.com/Axxnsh/creative-code-reels.git
+cd creative-code-reels/her-garden
+npm install && npm run dev</pre>
+
+          <h2>Credits</h2>
+          <p>Original creative coding reels by <strong>Arpita Tech AI</strong>. Fonts keep their respective open licenses.</p>
         </div>
       </article>
+    </div>
 
-      <article class="card">
-        <div>
-          <span class="tag">Three.js · Procedural</span>
-          <h2>🌸 Code Sakura</h2>
-          <p class="desc">A 3D cherry-blossom tree growing in 4 stages: glowing code skeleton, wood branches, pink blossoms, and falling petals.</p>
+    <!-- Right Sidebar -->
+    <aside class="gh-sidebar">
+      <section>
+        <h3>About</h3>
+        <p class="gh-about-desc">Creative coding and Three.js animations collection — WebGL, React Three Fiber &amp; custom GLSL shaders.</p>
+        <div class="gh-about-link">
+          <svg height="16" viewBox="0 0 16 16" width="16" fill="#8b949e" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg>
+          <a href="https://axxnsh.github.io/creative-code-reels/">axxnsh.github.io/creative-code-reels</a>
         </div>
-        <div class="actions">
-          <a class="btn" href="./code-sakura/code-sakura.html">Open Demo</a>
+        <div class="gh-topics">
+          <span class="gh-topic">threejs</span>
+          <span class="gh-topic">react-three-fiber</span>
+          <span class="gh-topic">webgl</span>
+          <span class="gh-topic">glsl</span>
+          <span class="gh-topic">creative-coding</span>
         </div>
-      </article>
+      </section>
 
-      <article class="card">
-        <div>
-          <span class="tag">Three.js · Boids + GLSL</span>
-          <h2>❤️ Love Heart (TD)</h2>
-          <p class="desc">4,000 wireframe birds dissolve into 460,000 particles to form a multilingual 3D heart before crumbling to dust.</p>
+      <section>
+        <h3>Languages</h3>
+        <div class="gh-lang-bar" aria-hidden="true">
+          <span style="width: 68%; background: #f1e05a;"></span>
+          <span style="width: 24%; background: #e34c26;"></span>
+          <span style="width: 5%; background: #563d7c;"></span>
+          <span style="width: 3%; background: #3572A5;"></span>
         </div>
-        <div class="actions">
-          <a class="btn" href="./love-heart-td/">Open Demo</a>
-          <a class="btn secondary" href="./love-heart-td/?t=10">Jump 10s</a>
+        <div class="gh-lang-list">
+          <span class="gh-lang-item"><span class="gh-lang-dot" style="background: #f1e05a;"></span>JavaScript 68%</span>
+          <span class="gh-lang-item"><span class="gh-lang-dot" style="background: #e34c26;"></span>HTML 24%</span>
+          <span class="gh-lang-item"><span class="gh-lang-dot" style="background: #563d7c;"></span>CSS 5%</span>
+          <span class="gh-lang-item"><span class="gh-lang-dot" style="background: #3572A5;"></span>Python 3%</span>
         </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag">React Three Fiber · Particles</span>
-          <h2>💐 Particle Rose Bouquet</h2>
-          <p class="desc">36 red roses built from ~460,000 particles blooming in rings from tiny buds while swaying in the wind.</p>
-        </div>
-        <div class="actions">
-          <a class="btn" href="./particle-rose-bouquet/rose-bouquet-standalone.html">Open Demo</a>
-          <a class="btn secondary" href="./particle-rose-bouquet/rose-bouquet-standalone.html?t=21">Peak Bloom</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div>
-          <span class="tag">React Three Fiber · Day/Night</span>
-          <h2>🌷 Her Garden</h2>
-          <p class="desc">A 20s valley reel transitioning from golden hour to starry night with glowing flowers and fireflies writing "for you".</p>
-        </div>
-        <div class="actions">
-          <a class="btn" href="./her-garden/?reel&code&q=low">Reel (Smooth)</a>
-          <a class="btn secondary" href="./her-garden/?reel&code">High Quality</a>
-          <a class="btn secondary" href="./her-garden/?q=low">Interactive</a>
-        </div>
-      </article>
-    </main>
-
-    <footer>
-      Source on <a href="https://github.com/Axxnsh/creative-code-reels" target="_blank" rel="noreferrer">GitHub · Axxnsh/creative-code-reels</a> · Original reels by Arpita Tech AI
-    </footer>
-  </div>
+      </section>
+    </aside>
+  </main>
 </body>
 </html>
