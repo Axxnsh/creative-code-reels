@@ -36,7 +36,7 @@
 
     .app-shell {
       display: grid;
-      grid-template-columns: minmax(340px, 44%) 1fr;
+      grid-template-columns: minmax(320px, 42%) 1fr;
       height: 100vh;
       width: 100vw;
     }
@@ -67,16 +67,8 @@
       gap: 12px;
     }
 
-    .traffic-lights {
-      display: flex;
-      gap: 7px;
-    }
-    .tl {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .traffic-lights { display: flex; gap: 7px; }
+    .tl { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
     .tl-red { background: #ff5f57; }
     .tl-yellow { background: #febc2e; }
     .tl-green { background: #28c840; }
@@ -121,10 +113,7 @@
       box-shadow: none;
       animation: none;
     }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .editor-tabs {
       display: flex;
@@ -157,7 +146,7 @@
       padding: 14px 16px;
       font-family: var(--mono);
       font-size: 12.5px;
-      line-height: 1.65;
+      line-height: 1.62;
       color: #cbd5e1;
       white-space: pre;
       min-height: 0;
@@ -169,7 +158,6 @@
 
     .ln { color: #475569; display: inline-block; width: 28px; user-select: none; }
     .kw { color: #f472b6; }
-    .fn { color: #67e8f9; }
     .num { color: #fbbf24; }
     .str { color: #86efac; }
     .cm { color: #64748b; font-style: italic; }
@@ -185,7 +173,7 @@
     @keyframes blink { 50% { opacity: 0; } }
 
     .terminal-panel {
-      height: 158px;
+      height: 148px;
       display: flex;
       flex-direction: column;
       background: var(--bg-term);
@@ -202,10 +190,7 @@
       color: #94a3b8;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
-    .terminal-metrics {
-      display: flex;
-      gap: 14px;
-    }
+    .terminal-metrics { display: flex; gap: 14px; }
     #fps-counter { color: var(--green); font-weight: 600; }
 
     .terminal-body {
@@ -224,7 +209,7 @@
     /* RIGHT HALF: 3D PINK LILY STAGE */
     .visual-pane {
       position: relative;
-      background: radial-gradient(circle at 50% 45%, #160916 0%, #050509 70%, #020205 100%);
+      background: radial-gradient(circle at 50% 42%, #1d0a1c 0%, #06060b 70%, #020205 100%);
       overflow: hidden;
       min-width: 0;
       min-height: 0;
@@ -237,13 +222,13 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at center, transparent 48%, rgba(2, 2, 6, 0.72) 100%);
+      background: radial-gradient(circle at center, transparent 52%, rgba(2, 2, 6, 0.65) 100%);
     }
 
     .controls-bar {
       position: absolute;
-      top: 16px;
-      right: 16px;
+      top: 14px;
+      right: 14px;
       z-index: 5;
       display: flex;
       gap: 8px;
@@ -251,7 +236,7 @@
       justify-content: flex-end;
     }
     .ctrl-btn {
-      background: rgba(16, 19, 30, 0.74);
+      background: rgba(16, 19, 30, 0.78);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e2e8f0;
@@ -265,15 +250,15 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .ctrl-btn:hover {
-      background: rgba(255, 110, 168, 0.18);
-      border-color: rgba(255, 110, 168, 0.55);
+      background: rgba(255, 110, 168, 0.2);
+      border-color: rgba(255, 110, 168, 0.6);
     }
 
     .hero-caption {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 42px;
+      bottom: 6%;
       z-index: 4;
       text-align: center;
       pointer-events: none;
@@ -282,20 +267,20 @@
     .caption-line-1 {
       margin: 0;
       font-family: var(--serif);
-      font-size: clamp(32px, 4.2vw, 52px);
+      font-size: clamp(26px, 3.6vw, 48px);
       font-weight: 600;
       color: #fff5f9;
-      text-shadow: 0 2px 24px rgba(255, 110, 168, 0.45), 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 24px rgba(255, 110, 168, 0.5), 0 2px 10px rgba(0, 0, 0, 0.85);
       letter-spacing: -0.01em;
     }
     .caption-line-2 {
-      margin: 4px 0 0;
+      margin: 2px 0 0;
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(26px, 3.2vw, 40px);
+      font-size: clamp(24px, 3.1vw, 42px);
       font-weight: 500;
-      color: var(--pink-soft);
-      text-shadow: 0 2px 20px rgba(255, 110, 168, 0.65), 0 2px 8px rgba(0, 0, 0, 0.85);
+      color: #ff9ec7;
+      text-shadow: 0 2px 22px rgba(255, 110, 168, 0.75), 0 2px 8px rgba(0, 0, 0, 0.9);
     }
 
     @media (max-width: 860px) {
@@ -309,8 +294,8 @@
         border-top: 1px solid var(--border);
       }
       .visual-pane { order: 1; }
-      .terminal-panel { height: 112px; }
-      .hero-caption { bottom: 18px; }
+      .terminal-panel { height: 108px; }
+      .hero-caption { bottom: 16px; }
     }
   </style>
   <script type="importmap">
@@ -411,7 +396,7 @@
           '    });',
           '  });',
           '',
-          '  const stamens = buildStamens(6, { glow: "#fbbf24" });',
+          '  const stamens = buildStamens(6, { glow: "gold" });',
           '  const pollen = spawnGoldenPollen(420);',
           '  return { scene, stem, leaves, petals, stamens, pollen };',
           '}',
@@ -430,7 +415,7 @@
           '  float vein = sin(vUv.y * 24.0 + abs(vUv.x - 0.5) * 10.0) * 0.5 + 0.5;',
           '  vec3 base = mix(vec3(0.98, 0.94, 0.96), vec3(0.96, 0.28, 0.58), vUv.y);',
           '  base = mix(base, vec3(0.75, 0.08, 0.34), midrib * 0.55);',
-          '  vec3 glow = vec3(1.0, 0.52, 0.78) * pow(1.0 - vUv.y, 2.0) * 0.45;',
+          '  vec3 glow = vec3(1.0, 0.52, 0.78) * pow(max(1.0 - vUv.y, 0.001), 2.0) * 0.45;',
           '  gl_FragColor = vec4(base + glow * uBloom + vein * 0.04, 1.0);',
           '}',
         ],
@@ -440,13 +425,13 @@
         lines: [
           '// Timeline choreography (stem -> leaves -> bud -> full lily bloom)',
           'export function updateBloom(t, rig) {',
-          '  const stemGrow = smoothstep(0.0, 4.2, t);',
-          '  const leafGrow = smoothstep(2.2, 6.2, t);',
-          '  const openOuter = smoothstep(4.8, 11.5, t);',
-          '  const openInner = smoothstep(6.2, 13.0, t);',
+          '  const stemGrow = smoothstep(0.0, 3.2, t);',
+          '  const leafGrow = smoothstep(1.4, 4.8, t);',
+          '  const openOuter = smoothstep(3.0, 9.5, t);',
+          '  const openInner = smoothstep(4.2, 11.0, t);',
           '',
           '  rig.stem.scale.y = stemGrow;',
-          '  rig.flowerHead.position.y = -2.2 + stemGrow * 4.1;',
+          '  rig.flowerHead.position.y = -1.8 + stemGrow * 3.1;',
           '  rig.animatePetals(openOuter, openInner);',
           '  rig.driftPollen(t);',
           '}',
@@ -472,10 +457,15 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
       if (escaped.trim().startsWith('//')) return `<span class="cm">${escaped}</span>`;
-      return escaped
-        .replace(/(".*?")/g, '<span class="str">$1</span>')
-        .replace(/\b(import|from|export|function|const|let|return|void|uniform|varying)\b/g, '<span class="kw">$1</span>')
-        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+      return escaped.replace(
+        /(".*?")|\b(import|from|export|function|const|let|return|void|uniform|varying)\b|\b(\d+(?:\.\d+)?)\b/g,
+        (m, str, kw, num) => {
+          if (str) return `<span class="str">${str}</span>`;
+          if (kw) return `<span class="kw">${kw}</span>`;
+          if (num) return `<span class="num">${num}</span>`;
+          return m;
+        }
+      );
     }
 
     function renderTabs() {
@@ -527,69 +517,74 @@
     // 2. PROCEDURAL 3D PINK LILY STAGE (THREE.JS + GLSL)
     // =========================================================
     const host = document.getElementById('canvas-host');
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const initW = Math.max(host.clientWidth, 320);
+    const initH = Math.max(host.clientHeight, 320);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     let qualityMode = 'HIGH';
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.1;
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05050a, 0.045);
 
-    const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.1, 100);
-    camera.position.set(0.4, 2.2, 7.2);
+    const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 100);
+    camera.position.set(0.5, 2.3, 6.4);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.target.set(0, 0.75, 0);
+    controls.target.set(0, 0.55, 0);
     controls.minDistance = 2.5;
     controls.maxDistance = 14;
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(host.clientWidth, host.clientHeight),
-      0.62,
-      0.55,
-      0.32
+      new THREE.Vector2(initW, initH),
+      0.42,
+      0.5,
+      0.42
     );
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
     // Lighting
-    scene.add(new THREE.HemisphereLight(0xffd6ea, 0x0b1a10, 0.85));
-    const keyLight = new THREE.DirectionalLight(0xfff0f7, 2.1);
+    scene.add(new THREE.HemisphereLight(0xffe4f2, 0x102818, 1.1));
+    const keyLight = new THREE.DirectionalLight(0xfff0f7, 2.4);
     keyLight.position.set(4, 7, 5);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xff6ea8, 1.4);
+    const rimLight = new THREE.DirectionalLight(0xff6ea8, 1.6);
     rimLight.position.set(-5, 3, -4);
     scene.add(rimLight);
-    const coreGlowLight = new THREE.PointLight(0xffb84d, 1.5, 8);
-    coreGlowLight.position.set(0, 1.8, 0.4);
+    const coreGlowLight = new THREE.PointLight(0xffb84d, 1.8, 10);
+    coreGlowLight.position.set(0, 1.5, 0.8);
     scene.add(coreGlowLight);
 
-    // Stem
+    // Stem (pivoted cleanly from base y = -2.2 upward to y = 1.2)
+    const stemGroup = new THREE.Group();
+    stemGroup.position.set(0, -2.2, 0);
+    scene.add(stemGroup);
+
     const stemCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -2.5, 0),
-      new THREE.Vector3(-0.14, -1.2, 0.08),
-      new THREE.Vector3(0.1, 0.2, -0.05),
-      new THREE.Vector3(0, 1.55, 0),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(-0.14, 1.1, 0.08),
+      new THREE.Vector3(0.1, 2.3, -0.05),
+      new THREE.Vector3(0, 3.3, 0),
     ]);
-    const stemGeo = new THREE.TubeGeometry(stemCurve, 44, 0.075, 14, false);
+    const stemGeo = new THREE.TubeGeometry(stemCurve, 44, 0.08, 14, false);
     const stemMat = new THREE.MeshStandardMaterial({
-      color: 0x166534,
-      emissive: 0x052e16,
-      emissiveIntensity: 0.45,
-      roughness: 0.45,
+      color: 0x22c55e,
+      emissive: 0x0b4f26,
+      emissiveIntensity: 0.65,
+      roughness: 0.4,
     });
-    const stemMesh = new THREE.Mesh(stemGeo, stemMat);
-    scene.add(stemMesh);
+    stemGroup.add(new THREE.Mesh(stemGeo, stemMat));
 
     // Leaf builder
-    function createLeafGeometry(length = 1.85, width = 0.36) {
+    function createLeafGeometry(length = 1.95, width = 0.4) {
       const segU = 12, segV = 24;
       const geo = new THREE.PlaneGeometry(width, length, segU, segV);
       geo.translate(0, length / 2, 0);
@@ -598,7 +593,7 @@
         const x = pos.getX(i);
         const y = pos.getY(i);
         const t = y / length;
-        const taper = Math.sin(Math.PI * Math.pow(t, 0.72));
+        const taper = Math.sin(Math.PI * Math.pow(Math.max(t, 0.0001), 0.72));
         const arch = -Math.pow(t, 1.7) * 0.95;
         const fold = Math.abs(x / (width * 0.5)) * 0.06;
         pos.setX(i, x * taper);
@@ -610,19 +605,19 @@
     }
 
     const leafMat = new THREE.MeshStandardMaterial({
-      color: 0x15803d,
-      emissive: 0x064e2b,
-      emissiveIntensity: 0.4,
-      roughness: 0.38,
+      color: 0x16a34a,
+      emissive: 0x085c2d,
+      emissiveIntensity: 0.55,
+      roughness: 0.35,
       side: THREE.DoubleSide,
     });
     const leafGroup = new THREE.Group();
     scene.add(leafGroup);
     const leafConfigs = [
-      { y: -1.35, rotY: 0.25, tilt: 0.65, scale: 1.05 },
-      { y: -0.75, rotY: 2.35, tilt: 0.72, scale: 0.95 },
-      { y: -0.25, rotY: -1.65, tilt: 0.78, scale: 0.88 },
-      { y: 0.35, rotY: 0.95, tilt: 0.85, scale: 0.78 },
+      { y: -1.45, rotY: 0.35, tilt: 0.68, scale: 1.05 },
+      { y: -0.9,  rotY: 2.35, tilt: 0.74, scale: 0.95 },
+      { y: -0.35, rotY: -1.6, tilt: 0.80, scale: 0.88 },
+      { y:  0.15, rotY: 1.05, tilt: 0.86, scale: 0.80 },
     ];
     const leafMeshes = leafConfigs.map((cfg) => {
       const m = new THREE.Mesh(createLeafGeometry(), leafMat);
@@ -637,10 +632,10 @@
 
     // Flower Head + 6 Parametric Pink Lily Petals
     const flowerHead = new THREE.Group();
-    flowerHead.position.set(0, 1.55, 0);
+    flowerHead.position.set(0, 1.1, 0);
     scene.add(flowerHead);
 
-    function createLilyPetalGeometry(length = 2.05, maxWidth = 0.76) {
+    function createLilyPetalGeometry(length = 2.1, maxWidth = 0.82) {
       const segU = 18, segV = 32;
       const geo = new THREE.PlaneGeometry(maxWidth, length, segU, segV);
       geo.translate(0, length / 2, 0);
@@ -649,8 +644,9 @@
         const x = pos.getX(i);
         const y = pos.getY(i);
         const v = y / length;
-        const u = x / (maxWidth * 0.5); // -1..1
-        const profile = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.76)), 0.72);
+        const u = x / (maxWidth * 0.5);
+        const s = Math.max(Math.sin(Math.PI * Math.pow(Math.max(v, 0.0001), 0.76)), 0.0);
+        const profile = Math.pow(s, 0.72);
         const cup = (1.0 - u * u) * 0.14 * Math.sin(Math.PI * v);
         const recurve = -Math.pow(v, 2.2) * 0.62 + Math.sin(v * Math.PI) * 0.24;
         const ruffle = Math.sin(v * 22.0) * 0.018 * Math.abs(u) * v;
@@ -688,26 +684,29 @@
         varying vec3 vNormal;
         varying vec3 vView;
         void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(vView);
+          float ndv = clamp(abs(dot(N, V)), 0.0, 0.999);
+          float fre = pow(max(1.0 - ndv, 0.0001), 2.2);
+
           float midrib = exp(-abs(vUv.x - 0.5) * 16.0);
           float edge = smoothstep(0.32, 0.5, abs(vUv.x - 0.5));
           float vein = 0.5 + 0.5 * sin(vUv.y * 36.0 + abs(vUv.x - 0.5) * 12.0);
-          float fre = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.2);
 
           vec3 baseWhite = vec3(1.0, 0.94, 0.97);
-          vec3 softPink  = vec3(0.99, 0.48, 0.72);
-          vec3 deepRose  = vec3(0.84, 0.12, 0.45);
-          vec3 throat    = vec3(0.68, 0.92, 0.45);
+          vec3 softPink  = vec3(0.99, 0.45, 0.72);
+          vec3 deepRose  = vec3(0.86, 0.14, 0.48);
+          vec3 throat    = vec3(0.72, 0.94, 0.45);
 
           vec3 col = mix(throat, softPink, smoothstep(0.02, 0.25, vUv.y));
-          col = mix(col, baseWhite, smoothstep(0.58, 0.98, vUv.y) * 0.55);
+          col = mix(col, baseWhite, smoothstep(0.58, 0.98, vUv.y) * 0.52);
           col = mix(col, deepRose, midrib * 0.52 * (1.0 - vUv.y * 0.3));
           col += vec3(0.95, 0.28, 0.58) * edge * 0.28;
 
-          // Subtle lily freckles near the throat
           float speck = smoothstep(0.86, 0.96, sin(vUv.x * 110.0) * sin(vUv.y * 130.0)) * (1.0 - smoothstep(0.15, 0.52, vUv.y));
           col = mix(col, vec3(0.45, 0.04, 0.22), speck * 0.7);
 
-          float light = 0.55 + 0.55 * abs(dot(normalize(vNormal), normalize(vec3(0.4, 0.8, 0.5))));
+          float light = 0.62 + 0.48 * abs(dot(N, normalize(vec3(0.4, 0.8, 0.5))));
           vec3 rimGlow = vec3(1.0, 0.55, 0.82) * fre * 0.55;
           gl_FragColor = vec4(col * light + rimGlow + vein * 0.025, 1.0);
         }
@@ -730,15 +729,15 @@
     // Stamens & Pistil in the lily core
     const stamenGroup = new THREE.Group();
     flowerHead.add(stamenGroup);
-    const filamentMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.4 });
-    const antherMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.9 });
+    const filamentMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.45 });
+    const antherMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.95 });
     for (let i = 0; i < 6; i++) {
       const sPivot = new THREE.Group();
       sPivot.rotation.y = (i * Math.PI * 2) / 6 + 0.25;
-      const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 1.15, 8), filamentMat);
+      const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 1.15, 8), filamentMat);
       fil.position.set(0, 0.58, 0.14);
       fil.rotation.x = 0.22;
-      const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.14, 6, 10), antherMat);
+      const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.14, 6, 10), antherMat);
       anther.position.set(0, 1.16, 0.26);
       anther.rotation.z = Math.PI / 2;
       sPivot.add(fil, anther);
@@ -762,14 +761,13 @@
     polGeo.setAttribute('position', new THREE.BufferAttribute(polPos, 3));
     const polMat = new THREE.PointsMaterial({
       color: 0xffb8d9,
-      size: 0.06,
+      size: 0.065,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const pollenPoints = new THREE.Points(polGeo, polMat);
-    scene.add(pollenPoints);
+    scene.add(new THREE.Points(polGeo, polMat));
 
     // =========================================================
     // 3. ANIMATION TIMELINE + CONTROLS
@@ -780,8 +778,8 @@
       return t * t * (3 - 2 * t);
     };
 
-    const DURATION = 16.0;
-    let simTime = 0;
+    const DURATION = 14.0;
+    let simTime = 1.6;
     let paused = false;
     let userControlling = false;
     let lastNow = performance.now();
@@ -791,22 +789,20 @@
     controls.addEventListener('start', () => { userControlling = true; });
 
     function updateBloom(t, realTime) {
-      const stemGrow = smoothstep(0.0, 4.2, t);
-      const leafGrow = smoothstep(2.0, 6.0, t);
-      const openOuter = smoothstep(4.5, 11.5, t);
-      const openInner = smoothstep(5.8, 12.8, t);
+      const stemGrow = smoothstep(0.0, 3.6, t);
+      const openOuter = smoothstep(3.0, 9.8, t);
+      const openInner = smoothstep(4.2, 11.2, t);
 
-      stemMesh.scale.set(1, Math.max(0.01, stemGrow), 1);
-      stemMesh.position.y = -2.5 * (1.0 - stemGrow);
+      stemGroup.scale.set(1, Math.max(0.05, stemGrow), 1);
 
       leafMeshes.forEach((m, idx) => {
-        const g = smoothstep(1.8 + idx * 0.55, 4.6 + idx * 0.55, t);
+        const g = smoothstep(1.2 + idx * 0.45, 3.8 + idx * 0.45, t);
         m.scale.setScalar(Math.max(0.001, g * m.userData.targetScale));
         m.rotation.z = Math.sin(realTime * 1.4 + idx) * 0.03 * g;
       });
 
-      flowerHead.position.y = -2.5 + stemGrow * 4.05;
-      flowerHead.scale.setScalar(0.15 + 0.85 * smoothstep(1.5, 5.2, t));
+      flowerHead.position.y = -2.2 + stemGrow * 3.3;
+      flowerHead.scale.setScalar(0.28 + 0.72 * smoothstep(0.8, 4.2, t));
       flowerHead.rotation.y = realTime * 0.16;
       flowerHead.rotation.z = Math.sin(realTime * 0.9) * 0.035;
 
@@ -817,7 +813,7 @@
         pivot.rotation.x = closedTilt + (openTilt - closedTilt) * open + Math.sin(realTime * 1.5 + pivot.rotation.y) * 0.02 * open;
       });
 
-      stamenGroup.scale.setScalar(0.1 + 0.9 * openInner);
+      stamenGroup.scale.setScalar(0.18 + 0.82 * openInner);
       petalUniforms.uBloom.value = openOuter;
       petalUniforms.uTime.value = realTime;
 
@@ -832,25 +828,24 @@
       polGeo.attributes.position.needsUpdate = true;
 
       if (!userControlling) {
-        const camA = realTime * 0.12;
-        const dist = 7.4 - 1.5 * smoothstep(4.5, 11.5, t);
-        camera.position.set(Math.sin(camA) * dist, 2.0 + 0.5 * Math.sin(realTime * 0.35), Math.cos(camA) * dist);
-        controls.target.set(0, 0.9, 0);
+        const camA = realTime * 0.14;
+        const dist = 6.6 - 1.0 * smoothstep(3.0, 9.8, t);
+        camera.position.set(Math.sin(camA) * dist, 1.85 + 0.4 * Math.sin(realTime * 0.35), Math.cos(camA) * dist);
+        controls.target.set(0, 0.55, 0);
       }
 
-      // Sync terminal & typing progress
       const totalChars = FILES[activeFileIdx].lines.join('\n').length;
       if (typedChars < totalChars) {
-        typedChars = Math.floor(t * 95);
+        typedChars = Math.floor(t * 105);
         renderCode(activeFileIdx, typedChars);
       }
 
-      const stage = t < 2.2 ? 0 : t < 5.0 ? 1 : t < 9.5 ? 2 : 3;
+      const stage = t < 2.0 ? 0 : t < 4.0 ? 1 : t < 8.5 ? 2 : 3;
       if (stage > termStage) {
         termStage = stage;
         if (stage === 0) logTerminal('> initializing BLOOM.exe WebGL2 pipeline…', 't-cyan');
         if (stage === 1) logTerminal('> compiling petal.glsl + growing stem geometry', 't-ok');
-        if (stage === 2) logTerminal('> blooming 3D pink lily petals (6 instanced lobes)', 't-pink');
+        if (stage === 2) logTerminal('> blooming 3D pink lily petals (6 parametric lobes)', 't-pink');
         if (stage === 3) logTerminal('> full bloom active · bloom pass 60 FPS', 't-ok');
       }
     }
