@@ -2,9 +2,15 @@
 
 Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, custom GLSL shaders).
 
+**Live Site:** https://axxnsh.github.io/creative-code-reels/
+
+## 🌌 Cosmic Galaxy Portal — [cosmic-galaxy-portal](./cosmic-galaxy-portal)
+
+105,000 GPU particles in custom GLSL shaders morphing through 4 stages: Singularity → Spiral Nebula → Energy Portal + 3D Constellation Text (`AXXNSH` or any custom word) → Supernova. Built with Three.js + UnrealBloomPass. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)
+
 ## 🌹 The language of love — [love-words-flower](./love-words-flower)
 
-A peony-rose made entirely of sentences that mean "I love you" in 117 languages, each in its own script. About 23,000 sentences gather out of the dark, form a bud, rise on a growing stem and bloom above a glossy black mirror. React Three Fiber + custom GLSL shaders, no images or 3D models.
+A peony-rose made entirely of sentences that mean "I love you" in 117 languages, each in its own script. About 23,000 sentences gather out of the dark, form a bud, rise on a growing stem and bloom above a glossy black mirror. React Three Fiber + custom GLSL shaders, no images or 3D models. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/love-words-flower/love-flower-standalone.html)
 
 ### Run it
 1. Install [Node.js](https://nodejs.org) 18 or newer.
