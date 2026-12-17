@@ -4,6 +4,10 @@ Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, cust
 
 **Live Site:** https://axxnsh.github.io/creative-code-reels/
 
+## 🌸 BLOOM.exe — [bloom-exe](./bloom-exe)
+
+Split-screen dark code IDE & terminal paired with a procedural 3D Pink Lily bloom in Three.js + GLSL. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/bloom-exe/)
+
 ## 🌌 Cosmic Galaxy Portal — [cosmic-galaxy-portal](./cosmic-galaxy-portal)
 
 105,000 GPU particles in custom GLSL shaders morphing through 4 stages: Singularity → Spiral Nebula → Energy Portal + 3D Constellation Text (`AXXNSH` or any custom word) → Supernova. Built with Three.js + UnrealBloomPass. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)

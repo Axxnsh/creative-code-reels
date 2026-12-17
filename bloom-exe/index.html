@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOOM.exe — Procedural Botanical Visualization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-shell: #06070c;
+      --bg-pane: #0b0d14;
+      --bg-header: #10131e;
+      --bg-term: #080a10;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #e5e7eb;
+      --text-dim: #6b7280;
+      --pink: #ff6ea8;
+      --pink-soft: #fbcfe8;
+      --green: #4ade80;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Manrope", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-shell);
+      color: var(--text-main);
+      font-family: var(--sans);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: minmax(340px, 44%) 1fr;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* LEFT HALF: LIVE CODE EDITOR + TERMINAL */
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-pane);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .window-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+    .tl {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tl-red { background: #ff5f57; }
+    .tl-yellow { background: #febc2e; }
+    .tl-green { background: #28c840; }
+
+    .app-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+    }
+    .exe-ext { color: var(--pink); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #86efac;
+    }
+    .status-pill.paused {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    .status-pill.paused .status-dot {
+      background: #fbbf24;
+      box-shadow: none;
+      animation: none;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .editor-tabs {
+      display: flex;
+      background: #0d1019;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: #f8fafc;
+      background: var(--bg-pane);
+      border-bottom-color: var(--pink);
+    }
+
+    .code-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      white-space: pre;
+      min-height: 0;
+    }
+    .code-viewport::-webkit-scrollbar,
+    .terminal-body::-webkit-scrollbar { width: 6px; height: 6px; }
+    .code-viewport::-webkit-scrollbar-thumb,
+    .terminal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+
+    .ln { color: #475569; display: inline-block; width: 28px; user-select: none; }
+    .kw { color: #f472b6; }
+    .fn { color: #67e8f9; }
+    .num { color: #fbbf24; }
+    .str { color: #86efac; }
+    .cm { color: #64748b; font-style: italic; }
+    .caret {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: var(--pink);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.8s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .terminal-panel {
+      height: 158px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-term);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .terminal-metrics {
+      display: flex;
+      gap: 14px;
+    }
+    #fps-counter { color: var(--green); font-weight: 600; }
+
+    .terminal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #94a3b8;
+    }
+    .t-ok { color: #4ade80; }
+    .t-pink { color: #f472b6; }
+    .t-cyan { color: #67e8f9; }
+
+    /* RIGHT HALF: 3D PINK LILY STAGE */
+    .visual-pane {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #160916 0%, #050509 70%, #020205 100%);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+    .canvas-host {
+      position: absolute;
+      inset: 0;
+    }
+    .visual-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 48%, rgba(2, 2, 6, 0.72) 100%);
+    }
+
+    .controls-bar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      background: rgba(16, 19, 30, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(255, 110, 168, 0.18);
+      border-color: rgba(255, 110, 168, 0.55);
+    }
+
+    .hero-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 42px;
+      z-index: 4;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 20px;
+    }
+    .caption-line-1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.2vw, 52px);
+      font-weight: 600;
+      color: #fff5f9;
+      text-shadow: 0 2px 24px rgba(255, 110, 168, 0.45), 0 2px 10px rgba(0, 0, 0, 0.8);
+      letter-spacing: -0.01em;
+    }
+    .caption-line-2 {
+      margin: 4px 0 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(26px, 3.2vw, 40px);
+      font-weight: 500;
+      color: var(--pink-soft);
+      text-shadow: 0 2px 20px rgba(255, 110, 168, 0.65), 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: 58vh 42vh;
+      }
+      .editor-pane {
+        order: 2;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      .visual-pane { order: 1; }
+      .terminal-panel { height: 112px; }
+      .hero-caption { bottom: 18px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- LEFT HALF: LIVE DARK CODE EDITOR & TERMINAL -->
+    <section class="editor-pane" aria-label="Source Code Editor">
+      <header class="editor-header">
+        <div class="window-brand">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="tl tl-red"></span>
+            <span class="tl tl-yellow"></span>
+            <span class="tl tl-green"></span>
+          </div>
+          <span class="app-title">BLOOM<span class="exe-ext">.exe</span></span>
+        </div>
+
+        <div id="status-pill" class="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">RENDERING</span>
+        </div>
+      </header>
+
+      <nav id="editor-tabs" class="editor-tabs" aria-label="Source Files"></nav>
+
+      <div id="code-viewport" class="code-viewport" tabindex="0"></div>
+
+      <footer class="terminal-panel" aria-label="Execution Terminal">
+        <div class="terminal-header">
+          <span>TERMINAL</span>
+          <div class="terminal-metrics">
+            <span id="editor-line-info">scene.js Ln 1</span>
+            <span id="fps-counter">60 FPS</span>
+          </div>
+        </div>
+        <div id="terminal-body" class="terminal-body"></div>
+      </footer>
+    </section>
+
+    <!-- RIGHT HALF: PROCEDURAL 3D PINK LILY STAGE -->
+    <section class="visual-pane" aria-label="Procedural Flower Visualization">
+      <div id="canvas-host" class="canvas-host"></div>
+      <div class="visual-vignette" aria-hidden="true"></div>
+
+      <div class="controls-bar" role="toolbar" aria-label="Animation Controls">
+        <button id="btn-replay" class="ctrl-btn" type="button" title="Restart Bloom (R)">REPLAY BLOOM</button>
+        <button id="btn-pause" class="ctrl-btn" type="button" title="Pause / Resume (Space)">PAUSE</button>
+        <button id="btn-quality" class="ctrl-btn" type="button" title="Cycle Quality Preset">QUALITY: HIGH</button>
+        <button id="btn-fullscreen" class="ctrl-btn" type="button" title="Toggle Fullscreen (F)">FULLSCREEN</button>
+      </div>
+
+      <div id="hero-caption" class="hero-caption">
+        <p class="caption-line-1">Who needs flowers?</p>
+        <p class="caption-line-2">Vanshika</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================
+    // 1. LIVE CODE EDITOR & TERMINAL SIMULATION
+    // =========================================================
+    const FILES = [
+      {
+        name: 'scene.js',
+        lines: [
+          '// Procedural Pink Lily — 100% generated in code',
+          'import * as THREE from "three";',
+          'import { UnrealBloomPass } from "three/addons/postprocessing";',
+          '',
+          'export function createLilyGarden(canvas) {',
+          '  const scene = new THREE.Scene();',
+          '  const stem = buildCurvedStem(height = 4.6);',
+          '  const leaves = spawnArchingLeaves(count = 4);',
+          '',
+          '  // 6 overlapping petals (3 inner + 3 outer)',
+          '  const petals = Array.from({ length: 6 }, (_, i) => {',
+          '    const layer = i < 3 ? 0 : 1;',
+          '    return createLilyPetal({',
+          '      angle: (i * Math.PI) / 3 + layer * 0.52,',
+          '      cup: 0.42 - layer * 0.12,',
+          '      curl: 0.85 + layer * 0.25,',
+          '    });',
+          '  });',
+          '',
+          '  const stamens = buildStamens(6, { glow: "#fbbf24" });',
+          '  const pollen = spawnGoldenPollen(420);',
+          '  return { scene, stem, leaves, petals, stamens, pollen };',
+          '}',
+        ],
+      },
+      {
+        name: 'petal.glsl',
+        lines: [
+          '// Custom GLSL petal vein & bioluminescent rim shader',
+          'varying vec2 vUv;',
+          'varying vec3 vNormal;',
+          'uniform float uBloom;',
+          '',
+          'void main() {',
+          '  float midrib = exp(-abs(vUv.x - 0.5) * 14.0);',
+          '  float vein = sin(vUv.y * 24.0 + abs(vUv.x - 0.5) * 10.0) * 0.5 + 0.5;',
+          '  vec3 base = mix(vec3(0.98, 0.94, 0.96), vec3(0.96, 0.28, 0.58), vUv.y);',
+          '  base = mix(base, vec3(0.75, 0.08, 0.34), midrib * 0.55);',
+          '  vec3 glow = vec3(1.0, 0.52, 0.78) * pow(1.0 - vUv.y, 2.0) * 0.45;',
+          '  gl_FragColor = vec4(base + glow * uBloom + vein * 0.04, 1.0);',
+          '}',
+        ],
+      },
+      {
+        name: 'bloom.js',
+        lines: [
+          '// Timeline choreography (stem -> leaves -> bud -> full lily bloom)',
+          'export function updateBloom(t, rig) {',
+          '  const stemGrow = smoothstep(0.0, 4.2, t);',
+          '  const leafGrow = smoothstep(2.2, 6.2, t);',
+          '  const openOuter = smoothstep(4.8, 11.5, t);',
+          '  const openInner = smoothstep(6.2, 13.0, t);',
+          '',
+          '  rig.stem.scale.y = stemGrow;',
+          '  rig.flowerHead.position.y = -2.2 + stemGrow * 4.1;',
+          '  rig.animatePetals(openOuter, openInner);',
+          '  rig.driftPollen(t);',
+          '}',
+        ],
+      },
+    ];
+
+    const tabsEl = document.getElementById('editor-tabs');
+    const codeEl = document.getElementById('code-viewport');
+    const lineInfoEl = document.getElementById('editor-line-info');
+    const termBodyEl = document.getElementById('terminal-body');
+    const fpsEl = document.getElementById('fps-counter');
+    const statusPill = document.getElementById('status-pill');
+    const statusText = document.getElementById('status-text');
+
+    let activeFileIdx = 0;
+    let typedChars = 0;
+    let termStage = -1;
+
+    function highlightLine(line) {
+      const escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      if (escaped.trim().startsWith('//')) return `<span class="cm">${escaped}</span>`;
+      return escaped
+        .replace(/(".*?")/g, '<span class="str">$1</span>')
+        .replace(/\b(import|from|export|function|const|let|return|void|uniform|varying)\b/g, '<span class="kw">$1</span>')
+        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = FILES.map((f, i) =>
+        `<button class="tab-btn ${i === activeFileIdx ? 'active' : ''}" data-idx="${i}" type="button">${f.name}</button>`
+      ).join('');
+      tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFileIdx = Number(btn.dataset.idx);
+          typedChars = 99999;
+          renderCode(activeFileIdx, typedChars);
+          renderTabs();
+        });
+      });
+    }
+
+    function renderCode(fileIdx, maxChars) {
+      const file = FILES[fileIdx];
+      const fullText = file.lines.join('\n');
+      const slice = fullText.slice(0, maxChars);
+      const visibleLines = slice.split('\n');
+      const html = visibleLines.map((ln, idx) =>
+        `<span class="ln">${String(idx + 1).padStart(2, ' ')}</span>${highlightLine(ln)}${idx === visibleLines.length - 1 && maxChars < fullText.length ? '<span class="caret"></span>' : ''}`
+      ).join('\n');
+      codeEl.innerHTML = html;
+      lineInfoEl.textContent = `${file.name} Ln ${visibleLines.length}`;
+      if (maxChars < fullText.length) {
+        codeEl.scrollTop = codeEl.scrollHeight;
+      }
+    }
+
+    function logTerminal(msg, cls = '') {
+      const div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = msg;
+      termBodyEl.appendChild(div);
+      termBodyEl.scrollTop = termBodyEl.scrollHeight;
+    }
+
+    function resetTerminal() {
+      termBodyEl.innerHTML = '';
+      termStage = -1;
+      typedChars = 0;
+      activeFileIdx = 0;
+      renderTabs();
+    }
+
+    // =========================================================
+    // 2. PROCEDURAL 3D PINK LILY STAGE (THREE.JS + GLSL)
+    // =========================================================
+    const host = document.getElementById('canvas-host');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    let qualityMode = 'HIGH';
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05050a, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.1, 100);
+    camera.position.set(0.4, 2.2, 7.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 0.75, 0);
+    controls.minDistance = 2.5;
+    controls.maxDistance = 14;
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(host.clientWidth, host.clientHeight),
+      0.62,
+      0.55,
+      0.32
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xffd6ea, 0x0b1a10, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfff0f7, 2.1);
+    keyLight.position.set(4, 7, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xff6ea8, 1.4);
+    rimLight.position.set(-5, 3, -4);
+    scene.add(rimLight);
+    const coreGlowLight = new THREE.PointLight(0xffb84d, 1.5, 8);
+    coreGlowLight.position.set(0, 1.8, 0.4);
+    scene.add(coreGlowLight);
+
+    // Stem
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -2.5, 0),
+      new THREE.Vector3(-0.14, -1.2, 0.08),
+      new THREE.Vector3(0.1, 0.2, -0.05),
+      new THREE.Vector3(0, 1.55, 0),
+    ]);
+    const stemGeo = new THREE.TubeGeometry(stemCurve, 44, 0.075, 14, false);
+    const stemMat = new THREE.MeshStandardMaterial({
+      color: 0x166534,
+      emissive: 0x052e16,
+      emissiveIntensity: 0.45,
+      roughness: 0.45,
+    });
+    const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+    scene.add(stemMesh);
+
+    // Leaf builder
+    function createLeafGeometry(length = 1.85, width = 0.36) {
+      const segU = 12, segV = 24;
+      const geo = new THREE.PlaneGeometry(width, length, segU, segV);
+      geo.translate(0, length / 2, 0);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const t = y / length;
+        const taper = Math.sin(Math.PI * Math.pow(t, 0.72));
+        const arch = -Math.pow(t, 1.7) * 0.95;
+        const fold = Math.abs(x / (width * 0.5)) * 0.06;
+        pos.setX(i, x * taper);
+        pos.setY(i, y * 0.85);
+        pos.setZ(i, arch + fold);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x15803d,
+      emissive: 0x064e2b,
+      emissiveIntensity: 0.4,
+      roughness: 0.38,
+      side: THREE.DoubleSide,
+    });
+    const leafGroup = new THREE.Group();
+    scene.add(leafGroup);
+    const leafConfigs = [
+      { y: -1.35, rotY: 0.25, tilt: 0.65, scale: 1.05 },
+      { y: -0.75, rotY: 2.35, tilt: 0.72, scale: 0.95 },
+      { y: -0.25, rotY: -1.65, tilt: 0.78, scale: 0.88 },
+      { y: 0.35, rotY: 0.95, tilt: 0.85, scale: 0.78 },
+    ];
+    const leafMeshes = leafConfigs.map((cfg) => {
+      const m = new THREE.Mesh(createLeafGeometry(), leafMat);
+      m.position.set(0, cfg.y, 0);
+      m.rotation.y = cfg.rotY;
+      m.rotation.x = cfg.tilt;
+      m.scale.setScalar(0.001);
+      m.userData.targetScale = cfg.scale;
+      leafGroup.add(m);
+      return m;
+    });
+
+    // Flower Head + 6 Parametric Pink Lily Petals
+    const flowerHead = new THREE.Group();
+    flowerHead.position.set(0, 1.55, 0);
+    scene.add(flowerHead);
+
+    function createLilyPetalGeometry(length = 2.05, maxWidth = 0.76) {
+      const segU = 18, segV = 32;
+      const geo = new THREE.PlaneGeometry(maxWidth, length, segU, segV);
+      geo.translate(0, length / 2, 0);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const v = y / length;
+        const u = x / (maxWidth * 0.5); // -1..1
+        const profile = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.76)), 0.72);
+        const cup = (1.0 - u * u) * 0.14 * Math.sin(Math.PI * v);
+        const recurve = -Math.pow(v, 2.2) * 0.62 + Math.sin(v * Math.PI) * 0.24;
+        const ruffle = Math.sin(v * 22.0) * 0.018 * Math.abs(u) * v;
+        pos.setX(i, x * profile);
+        pos.setY(i, y);
+        pos.setZ(i, cup + recurve + ruffle);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const petalUniforms = {
+      uBloom: { value: 0 },
+      uTime: { value: 0 },
+    };
+
+    const petalMat = new THREE.ShaderMaterial({
+      uniforms: petalUniforms,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uBloom;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          float midrib = exp(-abs(vUv.x - 0.5) * 16.0);
+          float edge = smoothstep(0.32, 0.5, abs(vUv.x - 0.5));
+          float vein = 0.5 + 0.5 * sin(vUv.y * 36.0 + abs(vUv.x - 0.5) * 12.0);
+          float fre = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.2);
+
+          vec3 baseWhite = vec3(1.0, 0.94, 0.97);
+          vec3 softPink  = vec3(0.99, 0.48, 0.72);
+          vec3 deepRose  = vec3(0.84, 0.12, 0.45);
+          vec3 throat    = vec3(0.68, 0.92, 0.45);
+
+          vec3 col = mix(throat, softPink, smoothstep(0.02, 0.25, vUv.y));
+          col = mix(col, baseWhite, smoothstep(0.58, 0.98, vUv.y) * 0.55);
+          col = mix(col, deepRose, midrib * 0.52 * (1.0 - vUv.y * 0.3));
+          col += vec3(0.95, 0.28, 0.58) * edge * 0.28;
+
+          // Subtle lily freckles near the throat
+          float speck = smoothstep(0.86, 0.96, sin(vUv.x * 110.0) * sin(vUv.y * 130.0)) * (1.0 - smoothstep(0.15, 0.52, vUv.y));
+          col = mix(col, vec3(0.45, 0.04, 0.22), speck * 0.7);
+
+          float light = 0.55 + 0.55 * abs(dot(normalize(vNormal), normalize(vec3(0.4, 0.8, 0.5))));
+          vec3 rimGlow = vec3(1.0, 0.55, 0.82) * fre * 0.55;
+          gl_FragColor = vec4(col * light + rimGlow + vein * 0.025, 1.0);
+        }
+      `,
+    });
+
+    const petalGeo = createLilyPetalGeometry();
+    const petals = [];
+    for (let i = 0; i < 6; i++) {
+      const isInner = i >= 3;
+      const pivot = new THREE.Group();
+      pivot.rotation.y = ((i % 3) * Math.PI * 2) / 3 + (isInner ? Math.PI / 3 : 0);
+      const mesh = new THREE.Mesh(petalGeo, petalMat);
+      if (isInner) mesh.scale.set(0.92, 0.96, 0.92);
+      pivot.add(mesh);
+      flowerHead.add(pivot);
+      petals.push({ pivot, mesh, isInner, index: i });
+    }
+
+    // Stamens & Pistil in the lily core
+    const stamenGroup = new THREE.Group();
+    flowerHead.add(stamenGroup);
+    const filamentMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.4 });
+    const antherMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.9 });
+    for (let i = 0; i < 6; i++) {
+      const sPivot = new THREE.Group();
+      sPivot.rotation.y = (i * Math.PI * 2) / 6 + 0.25;
+      const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 1.15, 8), filamentMat);
+      fil.position.set(0, 0.58, 0.14);
+      fil.rotation.x = 0.22;
+      const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.14, 6, 10), antherMat);
+      anther.position.set(0, 1.16, 0.26);
+      anther.rotation.z = Math.PI / 2;
+      sPivot.add(fil, anther);
+      stamenGroup.add(sPivot);
+    }
+
+    // Drifting golden & pink pollen particles
+    const POLLEN_COUNT = 420;
+    const polPos = new Float32Array(POLLEN_COUNT * 3);
+    const polSeed = [];
+    for (let i = 0; i < POLLEN_COUNT; i++) {
+      const r = 0.6 + Math.random() * 3.8;
+      const a = Math.random() * Math.PI * 2;
+      const y = -1.5 + Math.random() * 4.5;
+      polPos[i * 3] = Math.cos(a) * r;
+      polPos[i * 3 + 1] = y;
+      polPos[i * 3 + 2] = Math.sin(a) * r;
+      polSeed.push({ r, a, y, spd: 0.2 + Math.random() * 0.45 });
+    }
+    const polGeo = new THREE.BufferGeometry();
+    polGeo.setAttribute('position', new THREE.BufferAttribute(polPos, 3));
+    const polMat = new THREE.PointsMaterial({
+      color: 0xffb8d9,
+      size: 0.06,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const pollenPoints = new THREE.Points(polGeo, polMat);
+    scene.add(pollenPoints);
+
+    // =========================================================
+    // 3. ANIMATION TIMELINE + CONTROLS
+    // =========================================================
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const smoothstep = (a, b, x) => {
+      const t = clamp01((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
+
+    const DURATION = 16.0;
+    let simTime = 0;
+    let paused = false;
+    let userControlling = false;
+    let lastNow = performance.now();
+    let fpsFrames = 0;
+    let fpsLast = performance.now();
+
+    controls.addEventListener('start', () => { userControlling = true; });
+
+    function updateBloom(t, realTime) {
+      const stemGrow = smoothstep(0.0, 4.2, t);
+      const leafGrow = smoothstep(2.0, 6.0, t);
+      const openOuter = smoothstep(4.5, 11.5, t);
+      const openInner = smoothstep(5.8, 12.8, t);
+
+      stemMesh.scale.set(1, Math.max(0.01, stemGrow), 1);
+      stemMesh.position.y = -2.5 * (1.0 - stemGrow);
+
+      leafMeshes.forEach((m, idx) => {
+        const g = smoothstep(1.8 + idx * 0.55, 4.6 + idx * 0.55, t);
+        m.scale.setScalar(Math.max(0.001, g * m.userData.targetScale));
+        m.rotation.z = Math.sin(realTime * 1.4 + idx) * 0.03 * g;
+      });
+
+      flowerHead.position.y = -2.5 + stemGrow * 4.05;
+      flowerHead.scale.setScalar(0.15 + 0.85 * smoothstep(1.5, 5.2, t));
+      flowerHead.rotation.y = realTime * 0.16;
+      flowerHead.rotation.z = Math.sin(realTime * 0.9) * 0.035;
+
+      petals.forEach(({ pivot, isInner }) => {
+        const open = isInner ? openInner : openOuter;
+        const closedTilt = isInner ? 0.18 : 0.24;
+        const openTilt = isInner ? 0.98 : 1.24;
+        pivot.rotation.x = closedTilt + (openTilt - closedTilt) * open + Math.sin(realTime * 1.5 + pivot.rotation.y) * 0.02 * open;
+      });
+
+      stamenGroup.scale.setScalar(0.1 + 0.9 * openInner);
+      petalUniforms.uBloom.value = openOuter;
+      petalUniforms.uTime.value = realTime;
+
+      const arr = polGeo.attributes.position.array;
+      for (let i = 0; i < POLLEN_COUNT; i++) {
+        const s = polSeed[i];
+        const a = s.a + realTime * 0.18 * s.spd;
+        arr[i * 3] = Math.cos(a) * s.r;
+        arr[i * 3 + 1] = ((s.y + realTime * 0.25 * s.spd + 2.0) % 5.0) - 1.5;
+        arr[i * 3 + 2] = Math.sin(a) * s.r;
+      }
+      polGeo.attributes.position.needsUpdate = true;
+
+      if (!userControlling) {
+        const camA = realTime * 0.12;
+        const dist = 7.4 - 1.5 * smoothstep(4.5, 11.5, t);
+        camera.position.set(Math.sin(camA) * dist, 2.0 + 0.5 * Math.sin(realTime * 0.35), Math.cos(camA) * dist);
+        controls.target.set(0, 0.9, 0);
+      }
+
+      // Sync terminal & typing progress
+      const totalChars = FILES[activeFileIdx].lines.join('\n').length;
+      if (typedChars < totalChars) {
+        typedChars = Math.floor(t * 95);
+        renderCode(activeFileIdx, typedChars);
+      }
+
+      const stage = t < 2.2 ? 0 : t < 5.0 ? 1 : t < 9.5 ? 2 : 3;
+      if (stage > termStage) {
+        termStage = stage;
+        if (stage === 0) logTerminal('> initializing BLOOM.exe WebGL2 pipeline…', 't-cyan');
+        if (stage === 1) logTerminal('> compiling petal.glsl + growing stem geometry', 't-ok');
+        if (stage === 2) logTerminal('> blooming 3D pink lily petals (6 instanced lobes)', 't-pink');
+        if (stage === 3) logTerminal('> full bloom active · bloom pass 60 FPS', 't-ok');
+      }
+    }
+
+    function replay() {
+      simTime = 0;
+      paused = false;
+      userControlling = false;
+      document.getElementById('btn-pause').textContent = 'PAUSE';
+      statusPill.classList.remove('paused');
+      statusText.textContent = 'RENDERING';
+      resetTerminal();
+    }
+
+    document.getElementById('btn-replay').addEventListener('click', replay);
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      paused = !paused;
+      document.getElementById('btn-pause').textContent = paused ? 'RESUME' : 'PAUSE';
+      statusPill.classList.toggle('paused', paused);
+      statusText.textContent = paused ? 'PAUSED' : 'RENDERING';
+    });
+
+    document.getElementById('btn-quality').addEventListener('click', (e) => {
+      if (qualityMode === 'HIGH') {
+        qualityMode = 'MED';
+        renderer.setPixelRatio(1.25);
+        bloomPass.enabled = true;
+      } else if (qualityMode === 'MED') {
+        qualityMode = 'LOW';
+        renderer.setPixelRatio(1.0);
+        bloomPass.enabled = false;
+      } else {
+        qualityMode = 'HIGH';
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        bloomPass.enabled = true;
+      }
+      e.target.textContent = `QUALITY: ${qualityMode}`;
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        document.getElementById('btn-pause').click();
+      } else if (e.key === 'r' || e.key === 'R') {
+        replay();
+      } else if (e.key === 'f' || e.key === 'F') {
+        document.getElementById('btn-fullscreen').click();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      const w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    });
+
+    resetTerminal();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+      if (!paused) {
+        simTime = Math.min(DURATION + 12.0, simTime + dt);
+      }
+      updateBloom(Math.min(simTime, DURATION), now * 0.001);
+      controls.update();
+      composer.render();
+
+      fpsFrames++;
+      if (now - fpsLast >= 600) {
+        const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+        fpsEl.textContent = `${fps} FPS`;
+        fpsFrames = 0;
+        fpsLast = now;
+      }
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
