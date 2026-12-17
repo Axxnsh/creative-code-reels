@@ -1,21 +1,20 @@
-# Cosmic Galaxy Portal · Sun, Earth & Rare Worlds
+# Cosmic Galaxy Portal · Auto Galaxy Spread & Planet Flyby
 
-An original 3D GPU particle, procedural GLSL planet & shader animation built with **Three.js** and **UnrealBloomPass**.
+An original 3D GPU particle & procedural GLSL planet animation built with **Three.js** and **UnrealBloomPass**.
 
-## What's Inside
-- **☀️ Procedural Sun:** Animated solar plasma convection shader with Fresnel corona halo.
-- **🌍 Earth + Moon:** Continents, oceans with sunlight glint, drifting cloud layer, night-side city lights, and blue atmospheric rim.
-- **Rare Exoplanets (100% GLSL shaders):**
-  - **🌋 Obsidian Lava World** — cracked volcanic crust with glowing magma rivers
-  - **💎 Diamond Ice World** — crystalline sapphire surface with aurora veins & ice ring
-  - **🪐 Crystal Ringed Giant** — banded amber-rose gas giant with translucent concentric rings
-  - **🔮 Aurora Nebula Giant** — swirling emerald-violet storm giant
-- **🌌 95,000-Particle Galaxy & Portal:** 5-arm spiral nebula that morphs into an energy portal and custom 3D stardust text (`AXXNSH` or any custom word).
+## Cinematic Sequence (29s Auto Loop)
+1. **Galaxy Spread (0–4.5s):** 95,000 particles burst and spread outward into a multi-arm starfield & spiral nebula.
+2. **Sun & Earth Auto-Zoom (4.5–11.2s):** The procedural **☀️ Sun** ignites inside the galaxy, then the camera automatically zooms in close to **🌍 Earth & Moon** (oceans, continents, clouds, night city lights).
+3. **Rare Worlds Flyby (11.2–21.2s):** The camera automatically flies and zooms through rare GLSL exoplanets:
+   - **🌋 Obsidian Lava World** — cracked crust with molten magma rivers
+   - **🪐 Crystal Ringed Giant** — banded amber-rose Saturn exoplanet with concentric rings
+   - **💎 Diamond Ice World** — crystalline sapphire surface with aurora veins & ice ring
+   - **🔮 Aurora Nebula Giant** — emerald-violet swirling storm giant
+   - **🩸 Ruby Pulsar World** — crimson-magenta ringed world
+4. **Portal & Custom Name (21.2–29s):** Stardust compresses into an energy portal and forms custom 3D text (`AXXNSH` or any word).
 
 ## Controls
-- **Bottom Planet Chips:** Click **☀️ Sun**, **🌋 Obsidian Lava**, **🌍 Earth**, **💎 Diamond Ice**, **🪐 Crystal Ringed**, or **🔮 Aurora Giant** to zoom the camera smoothly onto any world.
-- **Solar Mode button:** Lock into continuous Solar System + Galaxy orbit view.
-- **Text box + Morph:** Type any name/word (up to 12 chars) and watch the stardust morph into it.
-- **Mouse drag / scroll:** 360° orbit & zoom
-- **`Space`:** Pause / resume · **`R`:** Replay · **`H`:** Hide / show UI · **`1`–`4`:** Jump stages
-- URL options: `?text=YOURNAME`, `?q=low` (48k particles), `?q=high` (150k particles)
+- **🚀 Auto Flyby chip / Auto Tour button:** Runs the automatic galaxy spread + zoom-in planet tour.
+- **Planet Chips:** Click any planet (**☀️ Sun**, **🌋 Obsidian Lava**, **🌍 Earth**, **💎 Diamond Ice**, **🪐 Crystal Ringed**, **🔮 Aurora Giant**, **🩸 Ruby Pulsar**) to zoom onto it anytime.
+- **Text box + Morph:** Type any custom word (`?text=YOURNAME` also works).
+- **`Space`:** Pause · **`R`:** Replay · **`H`:** Hide HUD · **`1`–`4`:** Jump stages
