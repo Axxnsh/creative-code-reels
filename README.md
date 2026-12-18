@@ -4,6 +4,10 @@ Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, cust
 
 **Live Site:** https://axxnsh.github.io/creative-code-reels/
 
+## 🌌 Milky Way Galaxy Explorer — [galaxy-explorer](./galaxy-explorer)
+
+Interactive procedural Milky Way galaxy, neighbouring galaxies, radio jets, 6-second wormhole into a full 3D NASA-textured Solar System, roaming comet, and 25-constellation zodiac sky dome in WebGL (`three.js`). [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)
+
 ## 🖐️ Hand Gesture Project — [hand-gesture-project](./hand-gesture-project)
 
 Browser-based hand-gesture visualizer using MediaPipe Hand Landmarker + Three.js GPU particle effects (`Hollow Purple`, `Infinite Void`, `Cursed Reversal: Red`, `Malevolent Shrine`, two-hand combos) plus a standalone JARVIS-style `solar-system.html` viewer. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/) · [🌌 Solar System](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/solar-system.html)
