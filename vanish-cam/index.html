@@ -386,15 +386,21 @@
     const hdFgCtx = hdFgCanvas.getContext('2d');
 
     // Tiny AI canvas (fast mobile inference, zero lag)
-    const AI_MAX = 224;
+    const AI_MAX = 192;
     const aiCanvas = document.createElement('canvas');
     const aiCtx = aiCanvas.getContext('2d', { willReadFrequently: true });
     const maskCanvas = document.createElement('canvas');
     const maskCtx = maskCanvas.getContext('2d');
+    const tinyAmbCanvas = document.createElement('canvas');
+    tinyAmbCanvas.width = 12;
+    tinyAmbCanvas.height = 16;
+    const tinyAmbCtx = tinyAmbCanvas.getContext('2d');
 
     let VID_W = 720, VID_H = 1280;
-    let AI_W = 168, AI_H = 224;
+    let AI_W = 144, AI_H = 192;
     let maskImgData = null;
+    let rawMaskBuf = null;
+    let lastPersonRatio = 1.0;
 
     function syncDimensions(vw, vh) {
       if (!vw || !vh) return;
@@ -410,6 +416,7 @@
       aiCanvas.width = maskCanvas.width = AI_W;
       aiCanvas.height = maskCanvas.height = AI_H;
       maskImgData = maskCtx.createImageData(AI_W, AI_H);
+      rawMaskBuf = new Float32Array(AI_W * AI_H);
 
       hasBg = false;
       bgBtn.classList.remove('ready');
@@ -609,6 +616,13 @@
       statusText.textContent = 'Room saved! Show ✌️ to Vanish';
     }
 
+    function buildAmbientFallbackBg() {
+      // Ultra-soft 12x16 ambient room color backdrop (never freezes a copy of your face!)
+      drawMirrored(tinyAmbCtx, video, 12, 16, facingMode === 'user');
+      hdBgCtx.imageSmoothingEnabled = true;
+      hdBgCtx.drawImage(tinyAmbCanvas, 0, 0, VID_W, VID_H);
+    }
+
     bgBtn.addEventListener('click', () => {
       let n = 3;
       countNumEl.textContent = n;
@@ -656,17 +670,33 @@
       if (segRes.confidenceMasks && segRes.confidenceMasks.length > 0) {
         const idx = segRes.confidenceMasks.length > 1 ? 1 : 0;
         const raw = segRes.confidenceMasks[idx].getAsFloat32Array();
+        rawMaskBuf.set(raw);
+
+        // 2px dilation (3x3 max across stride 2) + soft feather so hair/edges vanish cleanly
         const px = maskImgData.data;
-        for (let i = 0; i < raw.length; i++) {
-          const m = raw[i];
-          // Soft feathered person alpha (255 = person to cut out)
-          const a = m > 0.25 ? Math.min(1, (m - 0.25) / 0.35) : 0;
-          const j = i * 4;
-          px[j] = 255;
-          px[j + 1] = 255;
-          px[j + 2] = 255;
-          px[j + 3] = Math.round(a * 255);
+        let personCount = 0;
+        for (let y = 0; y < AI_H; y++) {
+          const y0 = Math.max(0, y - 2), y1 = Math.min(AI_H - 1, y + 2);
+          for (let x = 0; x < AI_W; x++) {
+            const x0 = Math.max(0, x - 2), x1 = Math.min(AI_W - 1, x + 2);
+            const c = rawMaskBuf[y * AI_W + x];
+            if (c > 0.4) personCount++;
+            const mx = Math.max(
+              c,
+              rawMaskBuf[y0 * AI_W + x],
+              rawMaskBuf[y1 * AI_W + x],
+              rawMaskBuf[y * AI_W + x0],
+              rawMaskBuf[y * AI_W + x1]
+            );
+            const a = mx > 0.18 ? Math.min(1, (mx - 0.18) / 0.3) : 0;
+            const j = (y * AI_W + x) * 4;
+            px[j] = 255;
+            px[j + 1] = 255;
+            px[j + 2] = 255;
+            px[j + 3] = Math.round(a * 255);
+          }
         }
+        lastPersonRatio = personCount / rawMaskBuf.length;
         maskCtx.putImageData(maskImgData, 0, 0);
       }
       segRes.close();
@@ -810,16 +840,23 @@
         activeMode = modeOverride;
         document.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('active', p.dataset.mode === activeMode));
       }
-      if (!hasBg) {
-        // Without a clean empty room capture, notify clearly AND fall back to blurred room snapshot
-        captureCleanRoom();
-        statusText.textContent = 'Tip: Step aside & tap 📸 Capture BG for clean room!';
-      } else {
-        statusText.textContent = `Vanishing (${activeMode})…`;
-      }
-
       if (!simMode && video.readyState >= 2) {
         runSegmentation(performance.now());
+      }
+
+      if (!hasBg) {
+        // NEVER freeze the user into hdBgCanvas! If room wasn't saved empty, use ambient blur
+        // (or if frame happens to be empty right now, capture it cleanly).
+        if (!simMode && lastPersonRatio < 0.04) {
+          captureCleanRoom();
+        } else if (!simMode && video.readyState >= 2) {
+          buildAmbientFallbackBg();
+          statusText.textContent = 'Tip: Step aside & tap 📸 Capture BG for real room!';
+        } else {
+          captureCleanRoom();
+        }
+      } else {
+        statusText.textContent = `Vanishing (${activeMode})…`;
       }
 
       effectState = 'vanishing';
@@ -962,6 +999,15 @@
 
       if (!simMode && video.readyState >= 2) {
         syncDimensions(video.videoWidth, video.videoHeight);
+
+        // Auto-save clean empty room automatically if user points camera at empty room!
+        if (!hasBg && modelsReady && effectState === 'visible' && now - lastSegAt > 350) {
+          lastSegAt = now;
+          runSegmentation(now);
+          if (lastPersonRatio < 0.03) {
+            captureCleanRoom();
+          }
+        }
 
         // Throttled HandLandmarker (~10 Hz) so camera stays 60 FPS with zero lag
         if (modelsReady && handLandmarker && now - lastAiAt > 100 && now - lastGestureAt > 1500) {
