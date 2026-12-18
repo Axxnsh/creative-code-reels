@@ -4,6 +4,10 @@ Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, cust
 
 **Live Site:** https://axxnsh.github.io/creative-code-reels/
 
+## 🖐️ Hand Gesture Project — [hand-gesture-project](./hand-gesture-project)
+
+Browser-based hand-gesture visualizer using MediaPipe Hand Landmarker + Three.js GPU particle effects (`Hollow Purple`, `Infinite Void`, `Cursed Reversal: Red`, `Malevolent Shrine`, two-hand combos) plus a standalone JARVIS-style `solar-system.html` viewer. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/) · [🌌 Solar System](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/solar-system.html)
+
 ## 🌸 BLOOM.exe — [bloom-exe](./bloom-exe)
 
 Split-screen dark code IDE & terminal paired with a procedural 3D Pink Lily bloom in Three.js + GLSL. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/bloom-exe/)

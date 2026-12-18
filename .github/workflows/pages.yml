@@ -38,6 +38,7 @@ jobs:
         run: |
           mkdir -p _site/her-garden
           cp index.html _site/
+          cp -r hand-gesture-project _site/
           cp -r bloom-exe _site/
           cp -r cosmic-galaxy-portal _site/
           cp -r love-words-flower _site/
