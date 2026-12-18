@@ -3,17 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VanishCam Mobile · Live Gesture &amp; Vanish Effects</title>
+  <title>VanishCam Mobile · HD Gesture Vanish</title>
   <style>
     :root {
       --bg: #05060b;
-      --glass: rgba(12, 15, 26, 0.72);
-      --border: rgba(255, 255, 255, 0.14);
+      --glass: rgba(12, 15, 26, 0.74);
+      --border: rgba(255, 255, 255, 0.15);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --pink: #f472b6;
-      --red: #ef4444;
       --gold: #fbbf24;
     }
 
@@ -34,7 +30,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at center, #0f172a 0%, #030408 100%);
+      background: #020308;
     }
 
     video {
@@ -134,20 +130,21 @@
     }
     #countdown.show { display: flex; }
     #countNum {
-      font-size: 76px;
+      font-size: 80px;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 4px 28px rgba(56, 189, 248, 0.8);
+      text-shadow: 0 4px 28px rgba(56, 189, 248, 0.85);
       line-height: 1;
     }
     #countSub {
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 15px;
       font-weight: 600;
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.8);
-      padding: 6px 14px;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.86);
+      padding: 8px 16px;
       border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     /* Bottom controls */
@@ -193,8 +190,8 @@
       transition: all 0.15s ease;
     }
     .mode-pill.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.58);
       color: #ffffff;
     }
 
@@ -239,9 +236,10 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .bg-btn.ready { border-color: rgba(74, 222, 128, 0.55); color: #86efac; }
+    .bg-btn.ready { border-color: rgba(74, 222, 128, 0.6); color: #86efac; }
+    .bg-btn.pulse { border-color: rgba(251, 191, 36, 0.8); color: #fde68a; }
 
-    /* Start / Permission Overlay */
+    /* Start Overlay */
     #startOverlay {
       position: fixed;
       inset: 0;
@@ -256,7 +254,7 @@
 
     .modal {
       width: min(390px, 100%);
-      background: rgba(15, 20, 34, 0.92);
+      background: rgba(15, 20, 34, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 22px;
       padding: 24px 20px;
@@ -271,7 +269,7 @@
       -webkit-text-fill-color: transparent;
     }
     .modal p {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: #cbd5e1;
       font-size: 13.5px;
       line-height: 1.55;
@@ -284,14 +282,10 @@
       padding: 12px 14px;
       margin-bottom: 18px;
       font-size: 12.5px;
-      line-height: 1.7;
+      line-height: 1.75;
       color: #e2e8f0;
     }
-    .modal-btns {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
+    .modal-btns { display: flex; flex-direction: column; gap: 9px; }
     .btn-ghost {
       background: transparent;
       border: 1px solid var(--border);
@@ -329,7 +323,7 @@
 
     <div id="countdown">
       <div id="countNum">3</div>
-      <div id="countSub">Step out of frame to capture room…</div>
+      <div id="countSub">Frame se side ho jao — khali room capture ho raha hai…</div>
     </div>
 
     <footer class="dock">
@@ -341,7 +335,7 @@
         <button class="mode-pill" data-mode="itachi" type="button">🦅 Itachi</button>
       </div>
       <div class="action-row">
-        <button id="bgBtn" class="bg-btn" type="button">📸 Capture BG</button>
+        <button id="bgBtn" class="bg-btn pulse" type="button">📸 Capture BG</button>
         <button id="vanishBtn" class="primary-btn" type="button">✨ VANISH NOW</button>
       </div>
     </footer>
@@ -349,16 +343,15 @@
 
   <div id="startOverlay">
     <div class="modal">
-      <h1>VanishCam Mobile</h1>
-      <p>Anime &amp; particle disappearance effects running live in your phone browser using local MediaPipe AI.</p>
+      <h1>VanishCam HD</h1>
+      <p>Real-time HD camera disappearance effects right in your mobile browser.</p>
       <div class="gesture-list">
-        <div>✌️ <b>V-Sign</b> → Dissolve or Particles</div>
-        <div>🙏 <b>Palms Together</b> → Naruto Smoke + Log</div>
-        <div>☝️✌️ <b>Fingers High</b> → Goku Teleport</div>
-        <div>📸 <b>Tip:</b> Tap <i>Capture BG</i> once so room shows when you vanish!</div>
+        <div>1️⃣ <b>Phone ko steady rakho</b> (stand/table pe)</div>
+        <div>2️⃣ <b>📸 Capture BG</b> dabake <b>3 sec side ho jao</b> (khali room save hoga)</div>
+        <div>3️⃣ <b>✌️ 2 Fingers</b> dikhao — turant animation ke saath gayab!</div>
       </div>
       <div class="modal-btns">
-        <button id="startCamBtn" class="primary-btn" type="button">📷 Start Mobile Camera</button>
+        <button id="startCamBtn" class="primary-btn" type="button">📷 Start HD Camera</button>
         <button id="simBtn" class="btn-ghost" type="button">🎮 Try Demo Without Camera</button>
       </div>
       <div id="errMsg"></div>
@@ -370,7 +363,7 @@
 
     const video = document.getElementById('cam');
     const canvas = document.getElementById('view');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas.getContext('2d', { alpha: false });
 
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
@@ -378,44 +371,50 @@
     const startCamBtn = document.getElementById('startCamBtn');
     const simBtn = document.getElementById('simBtn');
     const errMsg = document.getElementById('errMsg');
-    const flipBtn = document.getElementById('flipBtn');
     const fitBtn = document.getElementById('fitBtn');
+    const flipBtn = document.getElementById('flipBtn');
     const muteBtn = document.getElementById('muteBtn');
     const bgBtn = document.getElementById('bgBtn');
     const vanishBtn = document.getElementById('vanishBtn');
     const countdownEl = document.getElementById('countdown');
     const countNumEl = document.getElementById('countNum');
 
-    // Offscreen canvases for fast mobile compositing
-    const procCanvas = document.createElement('canvas');
-    const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
-    const bgCanvas = document.createElement('canvas');
-    const bgCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
-    const fgCanvas = document.createElement('canvas');
-    const fgCtx = fgCanvas.getContext('2d', { willReadFrequently: true });
+    // Full-HD offscreen canvases (zero quality loss)
+    const hdBgCanvas = document.createElement('canvas');
+    const hdBgCtx = hdBgCanvas.getContext('2d');
+    const hdFgCanvas = document.createElement('canvas');
+    const hdFgCtx = hdFgCanvas.getContext('2d');
 
-    let PROC_W = 360;
-    let PROC_H = 480;
-    procCanvas.width = bgCanvas.width = fgCanvas.width = PROC_W;
-    procCanvas.height = bgCanvas.height = fgCanvas.height = PROC_H;
+    // Tiny AI canvas (fast mobile inference, zero lag)
+    const AI_MAX = 224;
+    const aiCanvas = document.createElement('canvas');
+    const aiCtx = aiCanvas.getContext('2d', { willReadFrequently: true });
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d');
 
-    function syncProcSize(vw, vh) {
+    let VID_W = 720, VID_H = 1280;
+    let AI_W = 168, AI_H = 224;
+    let maskImgData = null;
+
+    function syncDimensions(vw, vh) {
       if (!vw || !vh) return;
-      const maxDim = 480;
-      const s = maxDim / Math.max(vw, vh);
-      const nw = Math.max(160, Math.round(vw * s));
-      const nh = Math.max(160, Math.round(vh * s));
-      if (nw !== PROC_W || nh !== PROC_H) {
-        PROC_W = nw;
-        PROC_H = nh;
-        procCanvas.width = bgCanvas.width = fgCanvas.width = PROC_W;
-        procCanvas.height = bgCanvas.height = fgCanvas.height = PROC_H;
-        latestMask = null;
-        hasBg = false;
-        bgCleanFlags = new Uint8Array(PROC_W * PROC_H);
-        bgBtn.classList.remove('ready');
-        bgBtn.textContent = '📸 Capture BG';
-      }
+      if (vw === VID_W && vh === VID_H && maskImgData) return;
+      VID_W = vw;
+      VID_H = vh;
+      hdBgCanvas.width = hdFgCanvas.width = VID_W;
+      hdBgCanvas.height = hdFgCanvas.height = VID_H;
+
+      const s = AI_MAX / Math.max(vw, vh);
+      AI_W = Math.max(96, Math.round(vw * s));
+      AI_H = Math.max(96, Math.round(vh * s));
+      aiCanvas.width = maskCanvas.width = AI_W;
+      aiCanvas.height = maskCanvas.height = AI_H;
+      maskImgData = maskCtx.createImageData(AI_W, AI_H);
+
+      hasBg = false;
+      bgBtn.classList.remove('ready');
+      bgBtn.classList.add('pulse');
+      bgBtn.textContent = '📸 Capture BG';
     }
 
     let facingMode = 'user';
@@ -424,7 +423,6 @@
     let muted = false;
     let fillScreen = false;
     let hasBg = false;
-    let bgCleanFlags = new Uint8Array(PROC_W * PROC_H); // 1 = confirmed empty room pixel
 
     let imageSegmenter = null;
     let handLandmarker = null;
@@ -434,18 +432,18 @@
     let effectState = 'visible'; // 'visible' | 'vanishing' | 'vanished' | 'reappearing'
     let effectStart = 0;
     let lastGestureAt = 0;
-    let frameIndex = 0;
-    let latestMask = null;
+    let lastAiAt = 0;
+    let lastSegAt = 0;
 
-    // Effect entity pools
+    // Effect entity pools (in VID_W x VID_H coordinates)
     let particles = [];
     let smokePuffs = [];
     let crows = [];
     let gokuLines = [];
-    let logState = { active: false, x: 0.5, y: 0.2, vy: 0, rot: 0 };
+    let logState = { active: false, x: 0, y: 0, vy: 0, rot: 0 };
 
     // =========================================================
-    // 1. WEB AUDIO SYNTHESIZED SFX (NO EXTERNAL FILES)
+    // 1. WEB AUDIO SYNTHESIZED SFX
     // =========================================================
     let audioCtx = null;
     function ensureAudio() {
@@ -463,7 +461,6 @@
       if (!ac) return;
       const now = ac.currentTime;
       if (kind === 'naruto') {
-        // Smoke poof noise + sub thump
         const buf = ac.createBuffer(1, ac.sampleRate * 0.45, ac.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.12));
@@ -479,7 +476,6 @@
         src.connect(filt).connect(gain).connect(ac.destination);
         src.start(now);
       } else if (kind === 'goku') {
-        // High-frequency instant transmission chime
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = 'sine';
@@ -492,7 +488,6 @@
         osc.start(now);
         osc.stop(now + 0.38);
       } else if (kind === 'itachi') {
-        // Deep Tsukuyomi boom
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = 'triangle';
@@ -504,7 +499,6 @@
         osc.start(now);
         osc.stop(now + 0.6);
       } else {
-        // Soft shimmer
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = 'sine';
@@ -523,7 +517,7 @@
     // =========================================================
     async function initMediaPipe() {
       try {
-        statusText.textContent = 'Loading AI models…';
+        statusText.textContent = 'Loading AI…';
         const vision = await FilesetResolver.forVisionTasks(
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
         );
@@ -537,7 +531,6 @@
           outputCategoryMask: false,
           outputConfidenceMasks: true,
         });
-
         try {
           imageSegmenter = await ImageSegmenter.createFromOptions(vision, segOpts('GPU'));
         } catch {
@@ -552,7 +545,6 @@
           runningMode: 'VIDEO',
           numHands: 2,
         });
-
         try {
           handLandmarker = await HandLandmarker.createFromOptions(vision, handOpts('GPU'));
         } catch {
@@ -561,27 +553,26 @@
 
         modelsReady = true;
         statusDot.classList.remove('warn');
-        statusText.textContent = simMode ? 'Demo Mode Ready' : 'AI Ready · Show ✌️ or Tap';
+        statusText.textContent = hasBg ? 'Ready · Show ✌️ to Vanish' : 'Step 1: Tap 📸 Capture BG';
       } catch (err) {
         console.error(err);
         statusDot.classList.add('warn');
-        statusText.textContent = 'Tap mode · AI offline';
+        statusText.textContent = 'Tap Vanish (AI unavailable)';
       }
     }
 
     // =========================================================
-    // 3. CAMERA SETUP & BACKGROUND CAPTURE
+    // 3. HD CAMERA & BACKGROUND CAPTURE
     // =========================================================
     async function startCamera() {
       errMsg.textContent = '';
       try {
         if (stream) stream.getTracks().forEach((t) => t.stop());
-        // Keep constraints minimal so mobile opens the wide native sensor (no digital crop)
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode,
-            width: { ideal: 640 },
-            height: { ideal: 480 },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
           },
           audio: false,
         });
@@ -594,102 +585,28 @@
         }
         video.srcObject = stream;
         await video.play();
-        if (video.videoWidth && video.videoHeight) {
-          syncProcSize(video.videoWidth, video.videoHeight);
-        }
+        syncDimensions(video.videoWidth || 720, video.videoHeight || 1280);
         simMode = false;
         startOverlay.classList.add('hidden');
         ensureAudio();
         if (!modelsReady) initMediaPipe();
-      } catch (err) {
+      } catch {
         errMsg.textContent = 'Camera blocked or unavailable. Use HTTPS or tap "Try Demo Without Camera".';
       }
     }
 
-    function cleanRoomFromMask(maskArr, forceReset = false) {
-      const frame = procCtx.getImageData(0, 0, PROC_W, PROC_H);
-      const bg = bgCtx.getImageData(0, 0, PROC_W, PROC_H);
-      const fd = frame.data;
-      const bd = bg.data;
-      const total = PROC_W * PROC_H;
-
-      for (let i = 0; i < total; i++) {
-        const p = maskArr ? maskArr[i] : 0;
-        if (p < 0.16) {
-          const idx = i * 4;
-          bd[idx] = fd[idx];
-          bd[idx + 1] = fd[idx + 1];
-          bd[idx + 2] = fd[idx + 2];
-          bd[idx + 3] = 255;
-          bgCleanFlags[i] = 1;
-        } else if (forceReset && bgCleanFlags[i] === 0) {
-          // Pixel has a person right now and no clean room pixel seen yet
-          bd[i * 4 + 3] = 0;
-        }
-      }
-
-      // If any pixels still never saw empty background, fill smoothly from nearby clean room pixels
-      if (forceReset) {
-        for (let pass = 0; pass < 14; pass++) {
-          let missing = 0;
-          for (let y = 0; y < PROC_H; y++) {
-            for (let x = 0; x < PROC_W; x++) {
-              const i = y * PROC_W + x;
-              if (bd[i * 4 + 3] === 255) continue;
-              let r = 0, g = 0, b = 0, cnt = 0;
-              const step = 4;
-              const nbrs = [
-                [x - step, y], [x + step, y],
-                [x, y - step], [x, y + step],
-              ];
-              for (const [nx, ny] of nbrs) {
-                if (nx >= 0 && nx < PROC_W && ny >= 0 && ny < PROC_H) {
-                  const ni = (ny * PROC_W + nx) * 4;
-                  if (bd[ni + 3] === 255) {
-                    r += bd[ni]; g += bd[ni + 1]; b += bd[ni + 2]; cnt++;
-                  }
-                }
-              }
-              if (cnt > 0) {
-                const idx = i * 4;
-                bd[idx] = Math.round(r / cnt);
-                bd[idx + 1] = Math.round(g / cnt);
-                bd[idx + 2] = Math.round(b / cnt);
-                bd[idx + 3] = 255;
-              } else {
-                missing++;
-              }
-            }
-          }
-          if (missing === 0) break;
-        }
-        // Final fallback for any remaining pixel so alpha is always 255
-        for (let i = 0; i < total; i++) {
-          if (bd[i * 4 + 3] !== 255) {
-            const idx = i * 4;
-            bd[idx] = 15; bd[idx + 1] = 20; bd[idx + 2] = 32; bd[idx + 3] = 255;
-          }
-        }
-      }
-
-      bgCtx.putImageData(bg, 0, 0);
-    }
-
-    function captureBgNow() {
+    function captureCleanRoom() {
       if (simMode) {
-        drawSimulatedRoom(bgCtx, PROC_W, PROC_H);
+        drawSimulatedRoom(hdBgCtx, VID_W, VID_H);
       } else if (video.readyState >= 2) {
-        syncProcSize(video.videoWidth, video.videoHeight);
-        drawVideoExact(procCtx, video, PROC_W, PROC_H, facingMode === 'user');
-        if (latestMask) {
-          cleanRoomFromMask(latestMask, true);
-        } else {
-          bgCtx.drawImage(procCanvas, 0, 0);
-        }
+        syncDimensions(video.videoWidth, video.videoHeight);
+        drawMirrored(hdBgCtx, video, VID_W, VID_H, facingMode === 'user');
       }
       hasBg = true;
       bgBtn.classList.add('ready');
-      bgBtn.textContent = '✓ BG Saved';
+      bgBtn.classList.remove('pulse');
+      bgBtn.textContent = '✓ Room Saved';
+      statusText.textContent = 'Room saved! Show ✌️ to Vanish';
     }
 
     bgBtn.addEventListener('click', () => {
@@ -703,63 +620,89 @@
         } else {
           clearInterval(timer);
           countdownEl.classList.remove('show');
-          captureBgNow();
-          statusText.textContent = 'Background saved! Now vanish';
+          captureCleanRoom();
         }
-      }, 850);
+      }, 900);
     });
 
     // =========================================================
-    // 4. HAND GESTURE RECOGNITION
+    // 4. GESTURE RECOGNITION
     // =========================================================
-    function isFingerUp(lm, tip, pip) {
-      return lm[tip].y < lm[pip].y - 0.025;
-    }
-
     function detectGesture(hands) {
       if (!hands || hands.length === 0) return null;
 
-      // Two palms together -> Naruto or Itachi
       if (hands.length >= 2) {
-        const w1 = hands[0][9];
-        const w2 = hands[1][9];
-        const d = Math.hypot(w1.x - w2.x, w1.y - w2.y);
-        if (d < 0.18) {
-          return activeMode === 'itachi' ? 'itachi' : 'naruto';
-        }
+        const d = Math.hypot(hands[0][9].x - hands[1][9].x, hands[0][9].y - hands[1][9].y);
+        if (d < 0.18) return activeMode === 'itachi' ? 'itachi' : 'naruto';
       }
 
-      // Single hand 2-finger V-sign -> ALWAYS triggers the active vanish effect!
       for (const lm of hands) {
         const idxUp = lm[8].y < lm[6].y - 0.02 && lm[6].y < lm[5].y;
         const midUp = lm[12].y < lm[10].y - 0.02 && lm[10].y < lm[9].y;
-        // Ring & pinky bent below their knuckle or PIP (tolerant for mobile angles)
         const ringDown = lm[16].y > lm[14].y - 0.01 || lm[16].y > lm[13].y;
         const pinkyDown = lm[20].y > lm[18].y - 0.01 || lm[20].y > lm[17].y;
-        if (idxUp && midUp && ringDown && pinkyDown) {
-          return activeMode;
-        }
+        if (idxUp && midUp && ringDown && pinkyDown) return activeMode;
       }
       return null;
     }
 
     // =========================================================
-    // 5. EFFECT SPAWNERS & PROCEDURAL ARTWORK
+    // 5. FAST AI MASK UPDATE & EFFECTS
     // =========================================================
-    function spawnParticlesFromForeground() {
+    function runSegmentation(now) {
+      if (!modelsReady || !imageSegmenter || !maskImgData) return;
+      drawMirrored(aiCtx, video, AI_W, AI_H, facingMode === 'user');
+      const segRes = imageSegmenter.segmentForVideo(aiCanvas, now);
+      if (segRes.confidenceMasks && segRes.confidenceMasks.length > 0) {
+        const idx = segRes.confidenceMasks.length > 1 ? 1 : 0;
+        const raw = segRes.confidenceMasks[idx].getAsFloat32Array();
+        const px = maskImgData.data;
+        for (let i = 0; i < raw.length; i++) {
+          const m = raw[i];
+          // Soft feathered person alpha (255 = person to cut out)
+          const a = m > 0.25 ? Math.min(1, (m - 0.25) / 0.35) : 0;
+          const j = i * 4;
+          px[j] = 255;
+          px[j + 1] = 255;
+          px[j + 2] = 255;
+          px[j + 3] = Math.round(a * 255);
+        }
+        maskCtx.putImageData(maskImgData, 0, 0);
+      }
+      segRes.close();
+    }
+
+    function spawnParticlesFromPerson() {
       particles = [];
-      const img = fgCtx.getImageData(0, 0, PROC_W, PROC_H).data;
-      const step = 4;
-      for (let y = 0; y < PROC_H; y += step) {
-        for (let x = 0; x < PROC_W; x += step) {
-          const i = (y * PROC_W + x) * 4;
-          if (img[i + 3] > 90) {
+      if (simMode) {
+        for (let i = 0; i < 900; i++) {
+          particles.push({
+            x: VID_W * 0.5 + (Math.random() - 0.5) * 140,
+            y: VID_H * 0.5 + (Math.random() - 0.5) * 240,
+            vx: 3 + Math.random() * 9,
+            vy: (Math.random() - 0.55) * 4,
+            r: 80 + Math.random() * 140, g: 180 + Math.random() * 75, b: 255,
+            size: 4 + Math.random() * 5,
+            life: 1.0,
+          });
+        }
+        return;
+      }
+      const frame = aiCtx.getImageData(0, 0, AI_W, AI_H).data;
+      const mask = maskImgData ? maskImgData.data : null;
+      const sx = VID_W / AI_W;
+      const sy = VID_H / AI_H;
+      for (let y = 0; y < AI_H; y += 3) {
+        for (let x = 0; x < AI_W; x += 3) {
+          const i = (y * AI_W + x) * 4;
+          if (!mask || mask[i + 3] > 90) {
             particles.push({
-              x, y,
-              vx: 1.4 + Math.random() * 4.5,
-              vy: (Math.random() - 0.55) * 2.2,
-              r: img[i], g: img[i + 1], b: img[i + 2],
-              size: 2.2 + Math.random() * 2.4,
+              x: x * sx,
+              y: y * sy,
+              vx: 3.5 + Math.random() * 10,
+              vy: (Math.random() - 0.55) * 4.5,
+              r: frame[i], g: frame[i + 1], b: frame[i + 2],
+              size: 4 + Math.random() * 5,
               life: 1.0,
             });
           }
@@ -769,30 +712,31 @@
 
     function spawnSmokeAndLog() {
       smokePuffs = [];
-      for (let i = 0; i < 34; i++) {
+      const cx = VID_W * 0.5, cy = VID_H * 0.55;
+      for (let i = 0; i < 32; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 0.6 + Math.random() * 2.8;
+        const spd = 2.0 + Math.random() * 6.5;
         smokePuffs.push({
-          x: PROC_W * 0.5 + (Math.random() - 0.5) * 90,
-          y: PROC_H * 0.55 + (Math.random() - 0.5) * 140,
+          x: cx + (Math.random() - 0.5) * VID_W * 0.28,
+          y: cy + (Math.random() - 0.5) * VID_H * 0.3,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 0.7,
-          radius: 18 + Math.random() * 38,
-          alpha: 0.92,
+          vy: Math.sin(ang) * spd - 1.5,
+          radius: VID_W * (0.06 + Math.random() * 0.11),
+          alpha: 0.94,
         });
       }
-      logState = { active: true, x: PROC_W * 0.5, y: PROC_H * 0.36, vy: 0, rot: -0.25 };
+      logState = { active: true, x: cx, y: VID_H * 0.35, vy: 0, rot: -0.25 };
     }
 
     function spawnGokuLines() {
       gokuLines = [];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 45; i++) {
         gokuLines.push({
-          x: PROC_W * (0.2 + Math.random() * 0.6),
-          y: Math.random() * PROC_H,
-          len: 50 + Math.random() * 140,
-          spd: 12 + Math.random() * 16,
-          w: 1.5 + Math.random() * 2.5,
+          x: VID_W * (0.18 + Math.random() * 0.64),
+          y: Math.random() * VID_H,
+          len: VID_H * (0.12 + Math.random() * 0.25),
+          spd: VID_H * (0.03 + Math.random() * 0.04),
+          w: 2.5 + Math.random() * 4,
         });
       }
     }
@@ -801,28 +745,28 @@
       crows = [];
       for (let i = 0; i < 28; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 2.0 + Math.random() * 4.5;
+        const spd = 4.0 + Math.random() * 9.0;
         crows.push({
-          x: PROC_W * 0.5 + (Math.random() - 0.5) * 90,
-          y: PROC_H * 0.52 + (Math.random() - 0.5) * 130,
+          x: VID_W * 0.5 + (Math.random() - 0.5) * VID_W * 0.25,
+          y: VID_H * 0.52 + (Math.random() - 0.5) * VID_H * 0.25,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.4,
-          scale: 0.55 + Math.random() * 0.75,
+          vy: Math.sin(ang) * spd - 3,
+          scale: (VID_W / 360) * (0.55 + Math.random() * 0.7),
           phase: Math.random() * Math.PI * 2,
         });
       }
     }
 
     function drawWoodenLog(c, x, y, rot) {
+      const s = VID_W / 360;
       c.save();
       c.translate(x, y);
       c.rotate(rot);
-      // Shadow
+      c.scale(s, s);
       c.fillStyle = 'rgba(0,0,0,0.35)';
       c.beginPath();
       c.ellipse(0, 38, 52, 12, 0, 0, Math.PI * 2);
       c.fill();
-      // Bark cylinder
       const grad = c.createLinearGradient(0, -32, 0, 32);
       grad.addColorStop(0, '#8b5a2b');
       grad.addColorStop(0.5, '#6b3e1b');
@@ -831,28 +775,10 @@
       c.beginPath();
       c.roundRect(-48, -28, 96, 56, 14);
       c.fill();
-      // Bark grain lines
-      c.strokeStyle = 'rgba(30, 15, 5, 0.55)';
-      c.lineWidth = 2;
-      for (let gx = -32; gx <= 24; gx += 18) {
-        c.beginPath();
-        c.moveTo(gx, -18);
-        c.lineTo(gx + 14, -18);
-        c.moveTo(gx + 6, 8);
-        c.lineTo(gx + 22, 8);
-        c.stroke();
-      }
-      // Cut end rings
       c.fillStyle = '#e7c697';
       c.beginPath();
       c.ellipse(42, 0, 12, 26, 0, 0, Math.PI * 2);
       c.fill();
-      c.strokeStyle = '#9c6b3b';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.ellipse(42, 0, 7, 16, 0, 0, Math.PI * 2);
-      c.stroke();
-      // Cute green leaf sprout on top
       c.fillStyle = '#4ade80';
       c.beginPath();
       c.ellipse(-18, -32, 11, 5, -0.45, 0, Math.PI * 2);
@@ -867,7 +793,7 @@
       const flap = Math.sin(t * 16 + cr.phase) * 14;
       c.fillStyle = '#09090b';
       c.strokeStyle = '#ef4444';
-      c.lineWidth = 0.8;
+      c.lineWidth = 0.9;
       c.beginPath();
       c.moveTo(-22, -flap);
       c.quadraticCurveTo(-8, -10 - flap * 0.4, 0, 0);
@@ -885,19 +811,24 @@
         document.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('active', p.dataset.mode === activeMode));
       }
       if (!hasBg) {
-        captureBgNow();
-      } else if (!simMode && latestMask) {
-        // Ensure any remaining person pixels in bgCanvas are cleaned out before vanishing
-        cleanRoomFromMask(latestMask, true);
+        // Without a clean empty room capture, notify clearly AND fall back to blurred room snapshot
+        captureCleanRoom();
+        statusText.textContent = 'Tip: Step aside & tap 📸 Capture BG for clean room!';
+      } else {
+        statusText.textContent = `Vanishing (${activeMode})…`;
       }
+
+      if (!simMode && video.readyState >= 2) {
+        runSegmentation(performance.now());
+      }
+
       effectState = 'vanishing';
       effectStart = performance.now();
-      statusText.textContent = `Vanishing (${activeMode})…`;
       vanishBtn.textContent = '↩️ REAPPEAR';
       vanishBtn.classList.add('reappear');
 
       if (activeMode === 'particles') {
-        spawnParticlesFromForeground();
+        spawnParticlesFromPerson();
         playSfx('normal');
       } else if (activeMode === 'naruto') {
         spawnSmokeAndLog();
@@ -933,11 +864,8 @@
 
     vanishBtn.addEventListener('click', () => {
       ensureAudio();
-      if (effectState === 'visible' || effectState === 'reappearing') {
-        triggerVanish();
-      } else {
-        triggerReappear();
-      }
+      if (effectState === 'visible' || effectState === 'reappearing') triggerVanish();
+      else triggerReappear();
     });
 
     document.querySelectorAll('.mode-pill').forEach((btn) => {
@@ -948,17 +876,18 @@
       });
     });
 
+    fitBtn.addEventListener('click', () => {
+      fillScreen = !fillScreen;
+      fitBtn.textContent = fillScreen ? '🔍 Fill' : '🔍 Fit';
+    });
+
     flipBtn.addEventListener('click', () => {
       facingMode = facingMode === 'user' ? 'environment' : 'user';
       hasBg = false;
       bgBtn.classList.remove('ready');
+      bgBtn.classList.add('pulse');
       bgBtn.textContent = '📸 Capture BG';
       if (!simMode) startCamera();
-    });
-
-    fitBtn.addEventListener('click', () => {
-      fillScreen = !fillScreen;
-      fitBtn.textContent = fillScreen ? '🔍 Fill' : '🔍 Fit';
     });
 
     muteBtn.addEventListener('click', () => {
@@ -969,23 +898,24 @@
     startCamBtn.addEventListener('click', startCamera);
     simBtn.addEventListener('click', () => {
       simMode = true;
+      syncDimensions(540, 960);
       startOverlay.classList.add('hidden');
       ensureAudio();
-      captureBgNow();
+      captureCleanRoom();
       statusDot.classList.remove('warn');
       statusText.textContent = 'Demo Mode · Tap Vanish!';
     });
 
     // =========================================================
-    // 6. DRAWING HELPERS & SIMULATED DEMO FALLBACK
+    // 6. DRAWING HELPERS
     // =========================================================
-    function drawVideoExact(c, vid, w, h, mirror) {
+    function drawMirrored(c, src, w, h, mirror) {
       c.save();
       if (mirror) {
         c.translate(w, 0);
         c.scale(-1, 1);
       }
-      c.drawImage(vid, 0, 0, w, h);
+      c.drawImage(src, 0, 0, w, h);
       c.restore();
     }
 
@@ -996,39 +926,27 @@
       g.addColorStop(1, '#020617');
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
-      // Window glow + desk silhouette
       c.fillStyle = 'rgba(56, 189, 248, 0.08)';
       c.fillRect(w * 0.14, h * 0.16, w * 0.28, h * 0.3);
-      c.fillStyle = 'rgba(244, 114, 182, 0.08)';
-      c.beginPath();
-      c.arc(w * 0.78, h * 0.28, 36, 0, Math.PI * 2);
-      c.fill();
     }
 
     function drawSimulatedPerson(c, w, h, t) {
-      const cx = w * 0.5 + Math.sin(t * 1.4) * 5;
-      const cy = h * 0.52 + Math.cos(t * 2.1) * 3;
+      const cx = w * 0.5 + Math.sin(t * 1.4) * 8;
+      const cy = h * 0.52 + Math.cos(t * 2.1) * 5;
       c.save();
       c.fillStyle = '#38bdf8';
-      // Head
       c.beginPath();
-      c.arc(cx, cy - 82, 34, 0, Math.PI * 2);
+      c.arc(cx, cy - 120, 52, 0, Math.PI * 2);
       c.fill();
-      // Shoulders / torso
       c.fillStyle = '#6366f1';
       c.beginPath();
-      c.roundRect(cx - 56, cy - 42, 112, 175, 42);
-      c.fill();
-      // Visor glow
-      c.fillStyle = '#e0f2fe';
-      c.beginPath();
-      c.roundRect(cx - 20, cy - 90, 40, 12, 6);
+      c.roundRect(cx - 84, cy - 60, 168, 250, 56);
       c.fill();
       c.restore();
     }
 
     function resizeDisplay() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
     }
@@ -1036,84 +954,34 @@
     resizeDisplay();
 
     // =========================================================
-    // 7. MAIN RENDER LOOP
+    // 7. 60 FPS GPU-COMPOSITING RENDER LOOP
     // =========================================================
     function tick(now) {
       requestAnimationFrame(tick);
       const t = now * 0.001;
-      frameIndex++;
 
-      // 1. Capture live frame or simulated frame into procCanvas
-      if (simMode) {
-        drawSimulatedRoom(procCtx, PROC_W, PROC_H);
-        fgCtx.clearRect(0, 0, PROC_W, PROC_H);
-        drawSimulatedPerson(fgCtx, PROC_W, PROC_H, t);
-        procCtx.drawImage(fgCanvas, 0, 0);
-      } else if (video.readyState >= 2) {
-        syncProcSize(video.videoWidth, video.videoHeight);
-        drawVideoExact(procCtx, video, PROC_W, PROC_H, facingMode === 'user');
+      if (!simMode && video.readyState >= 2) {
+        syncDimensions(video.videoWidth, video.videoHeight);
 
-        // Run MediaPipe segmentation (confidenceMasks[1] = Person, [0] = Background)
-        if (modelsReady && imageSegmenter) {
-          const segRes = imageSegmenter.segmentForVideo(procCanvas, now);
-          if (segRes.confidenceMasks && segRes.confidenceMasks.length > 0) {
-            const maskIdx = segRes.confidenceMasks.length > 1 ? 1 : 0;
-            const raw = segRes.confidenceMasks[maskIdx].getAsFloat32Array();
-            if (!latestMask || latestMask.length !== raw.length) {
-              latestMask = new Float32Array(raw.length);
-            }
-            if (segRes.confidenceMasks.length > 1) {
-              latestMask.set(raw);
-            } else {
-              // Single mask from selfie_segmenter is person confidence; invert only if needed
-              latestMask.set(raw);
-            }
-          }
-          segRes.close();
-        }
-
-        // Continuously learn clean empty-room pixels while visible (never overwrite with person)
-        if (effectState === 'visible' && latestMask && frameIndex % 4 === 0) {
-          cleanRoomFromMask(latestMask, !hasBg);
-          if (!hasBg) hasBg = true;
-        } else if (!hasBg) {
-          bgCtx.drawImage(procCanvas, 0, 0);
-        }
-
-        // Extract foreground person into fgCanvas using PERSON confidence mask
-        fgCtx.clearRect(0, 0, PROC_W, PROC_H);
-        fgCtx.drawImage(procCanvas, 0, 0);
-        if (latestMask) {
-          const fgData = fgCtx.getImageData(0, 0, PROC_W, PROC_H);
-          const px = fgData.data;
-          for (let i = 0; i < latestMask.length; i++) {
-            const m = latestMask[i];
-            const a = m > 0.32 ? Math.min(1, (m - 0.32) / 0.25) : 0;
-            px[i * 4 + 3] = Math.round(a * 255);
-          }
-          fgCtx.putImageData(fgData, 0, 0);
-        }
-
-        // Gesture detection every 2nd frame
-        if (modelsReady && handLandmarker && frameIndex % 2 === 0 && now - lastGestureAt > 1500) {
-          const hRes = handLandmarker.detectForVideo(procCanvas, now);
+        // Throttled HandLandmarker (~10 Hz) so camera stays 60 FPS with zero lag
+        if (modelsReady && handLandmarker && now - lastAiAt > 100 && now - lastGestureAt > 1500) {
+          lastAiAt = now;
+          drawMirrored(aiCtx, video, AI_W, AI_H, facingMode === 'user');
+          const hRes = handLandmarker.detectForVideo(aiCanvas, now);
           const g = detectGesture(hRes.landmarks);
           if (g) {
             lastGestureAt = now;
-            if (effectState === 'visible') {
-              triggerVanish(g);
-            } else if (effectState === 'vanished') {
-              triggerReappear();
-            }
+            if (effectState === 'visible') triggerVanish(g);
+            else if (effectState === 'vanished') triggerReappear();
           }
         }
       }
 
-      // 2. Compute effect transition progress (0 = visible, 1 = fully vanished)
+      // Effect timing
       const elapsed = (now - effectStart) / 1000;
       let vanishAmt = 0;
       if (effectState === 'vanishing') {
-        const dur = activeMode === 'naruto' ? 0.55 : activeMode === 'goku' ? 0.65 : activeMode === 'particles' ? 1.4 : 2.0;
+        const dur = activeMode === 'naruto' ? 0.55 : activeMode === 'goku' ? 0.65 : activeMode === 'particles' ? 1.3 : 1.6;
         vanishAmt = Math.min(1, elapsed / dur);
         if (vanishAmt >= 1) {
           effectState = 'vanished';
@@ -1122,79 +990,102 @@
       } else if (effectState === 'vanished') {
         vanishAmt = 1;
       } else if (effectState === 'reappearing') {
-        vanishAmt = Math.max(0, 1 - elapsed / 0.9);
+        vanishAmt = Math.max(0, 1 - elapsed / 0.8);
         if (vanishAmt <= 0) {
           effectState = 'visible';
-          statusText.textContent = simMode ? 'Demo Mode · Tap Vanish!' : 'AI Ready · Show ✌️ or Tap';
+          statusText.textContent = hasBg ? 'Ready · Show ✌️ to Vanish' : 'Step 1: Tap 📸 Capture BG';
         }
       }
 
-      // 3. Composite background + person + effects onto display canvas
+      // Compute display fit rectangle
       const cw = canvas.width, ch = canvas.height;
-      ctx.clearRect(0, 0, cw, ch);
-
-      const scale = fillScreen ? Math.max(cw / PROC_W, ch / PROC_H) : Math.min(cw / PROC_W, ch / PROC_H);
-      const dw = PROC_W * scale;
-      const dh = PROC_H * scale;
+      ctx.fillStyle = '#020308';
+      ctx.fillRect(0, 0, cw, ch);
+      const scale = fillScreen ? Math.max(cw / VID_W, ch / VID_H) : Math.min(cw / VID_W, ch / VID_H);
+      const dw = VID_W * scale;
+      const dh = VID_H * scale;
       const dx = (cw - dw) / 2;
       const dy = (ch - dh) / 2;
 
-      // Base room background: when visible, show live procCanvas so motion stays crisp;
-      // when vanishing/vanished/reappearing, show clean empty room bgCanvas with NO person!
-      if (effectState === 'visible') {
-        ctx.drawImage(simMode ? bgCanvas : procCanvas, dx, dy, dw, dh);
-        if (simMode) {
-          ctx.drawImage(fgCanvas, dx, dy, dw, dh);
+      if (simMode) {
+        ctx.drawImage(hdBgCanvas, dx, dy, dw, dh);
+        const alpha = Math.max(0, 1 - vanishAmt);
+        if (alpha > 0.01) {
+          hdFgCtx.clearRect(0, 0, VID_W, VID_H);
+          drawSimulatedPerson(hdFgCtx, VID_W, VID_H, t);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(hdFgCanvas, dx, dy, dw, dh);
+          ctx.restore();
         }
-      } else {
-        ctx.drawImage(hasBg ? bgCanvas : procCanvas, dx, dy, dw, dh);
+      } else if (video.readyState >= 2) {
+        if (effectState === 'visible') {
+          // Pure 60 FPS Full-HD live camera pass-through (ZERO AI slowdown)
+          ctx.save();
+          if (facingMode === 'user') {
+            ctx.translate(dx + dw, dy);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, dw, dh);
+          } else {
+            ctx.drawImage(video, dx, dy, dw, dh);
+          }
+          ctx.restore();
+        } else {
+          // Live background-subtraction: ONLY the person disappears into the clean room,
+          // while the rest of the video keeps playing LIVE in real time!
+          if (now - lastSegAt > 33) {
+            lastSegAt = now;
+            runSegmentation(now);
+          }
+
+          // 1. Draw clean empty room underneath
+          ctx.drawImage(hdBgCanvas, dx, dy, dw, dh);
+
+          // 2. Cut out ONLY the person from live HD video on GPU
+          hdFgCtx.globalCompositeOperation = 'source-over';
+          hdFgCtx.globalAlpha = 1;
+          drawMirrored(hdFgCtx, video, VID_W, VID_H, facingMode === 'user');
+          if (vanishAmt > 0.01) {
+            hdFgCtx.globalCompositeOperation = 'destination-out';
+            hdFgCtx.globalAlpha = vanishAmt;
+            hdFgCtx.drawImage(maskCanvas, 0, 0, VID_W, VID_H);
+            hdFgCtx.globalCompositeOperation = 'source-over';
+            hdFgCtx.globalAlpha = 1;
+          }
+          ctx.drawImage(hdFgCanvas, dx, dy, dw, dh);
+        }
       }
 
-      // Itachi crimson Tsukuyomi tint flash
+      // Overlay active visual effects
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.scale(scale, scale);
+
       if (activeMode === 'itachi' && (effectState === 'vanishing' || effectState === 'vanished')) {
         const flash = Math.max(0, 1 - elapsed * 1.4);
         if (flash > 0.01) {
           ctx.fillStyle = `rgba(220, 38, 38, ${flash * 0.45})`;
-          ctx.fillRect(0, 0, cw, ch);
+          ctx.fillRect(0, 0, VID_W, VID_H);
         }
       }
-
-      // Draw foreground person ONLY during transition/reappear (completely gone when vanished)
-      if (effectState !== 'visible' && effectState !== 'vanished') {
-        const personAlpha = Math.max(0, 1 - vanishAmt);
-        if (personAlpha > 0.01) {
-          ctx.save();
-          ctx.globalAlpha = personAlpha;
-          ctx.drawImage(fgCanvas, dx, dy, dw, dh);
-          ctx.restore();
-        }
-      }
-
-      // 4. Overlay active particle / anime effects (scaled cleanly to screen)
-      ctx.save();
-      ctx.translate(dx, dy);
-      ctx.scale(scale, scale);
 
       if (particles.length > 0) {
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.life -= 0.016;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
+          p.life -= 0.018;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
           ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${p.life})`;
           ctx.fillRect(p.x, p.y, p.size, p.size);
         }
       }
 
       if (logState.active) {
-        logState.vy += 0.65;
+        logState.vy += VID_H * 0.0014;
         logState.y += logState.vy;
-        if (logState.y > PROC_H * 0.72) {
-          logState.y = PROC_H * 0.72;
+        if (logState.y > VID_H * 0.72) {
+          logState.y = VID_H * 0.72;
           logState.vy *= -0.36;
         }
         logState.rot *= 0.92;
@@ -1206,12 +1097,9 @@
           const s = smokePuffs[i];
           s.x += s.vx;
           s.y += s.vy;
-          s.radius += 0.65;
-          s.alpha -= 0.02;
-          if (s.alpha <= 0) {
-            smokePuffs.splice(i, 1);
-            continue;
-          }
+          s.radius += VID_W * 0.0018;
+          s.alpha -= 0.022;
+          if (s.alpha <= 0) { smokePuffs.splice(i, 1); continue; }
           const rg = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, s.radius);
           rg.addColorStop(0, `rgba(241, 245, 249, ${s.alpha})`);
           rg.addColorStop(1, 'rgba(241, 245, 249, 0)');
@@ -1225,7 +1113,7 @@
       if (gokuLines.length > 0 && (effectState === 'vanishing' || effectState === 'reappearing')) {
         ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
         for (const l of gokuLines) {
-          l.y = (l.y + l.spd) % PROC_H;
+          l.y = (l.y + l.spd) % VID_H;
           ctx.lineWidth = l.w;
           ctx.beginPath();
           ctx.moveTo(l.x, l.y);
@@ -1240,9 +1128,7 @@
           cr.x += cr.vx;
           cr.y += cr.vy;
           drawCrow(ctx, cr, t);
-          if (cr.x < -40 || cr.x > PROC_W + 40 || cr.y < -40 || cr.y > PROC_H + 40) {
-            crows.splice(i, 1);
-          }
+          if (cr.x < -60 || cr.x > VID_W + 60 || cr.y < -60 || cr.y > VID_H + 60) crows.splice(i, 1);
         }
       }
 
