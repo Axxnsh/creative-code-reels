@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Doctor Strange Portal Effect · Axxnsh</title>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #010305;
+        color: #f6e7c8;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        user-select: none;
+      }
+
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      video {
+        display: none;
+      }
+
+      .hud-top {
+        position: fixed;
+        top: max(12px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      .pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(10, 8, 6, 0.72);
+        border: 1px solid rgba(255, 180, 50, 0.32);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #ffe6aa;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      }
+
+      .btn-pill {
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .btn-pill:active {
+        transform: scale(0.95);
+      }
+
+      .controls-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ffb432;
+        box-shadow: 0 0 10px #ff8c1e;
+        flex-shrink: 0;
+      }
+
+      .dot.ready {
+        background: #4ade80;
+        box-shadow: 0 0 10px #4ade80;
+      }
+
+      .dot.active {
+        background: #ff8c1e;
+        box-shadow: 0 0 14px #ffd250;
+      }
+
+      .hud-bottom {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      .guide-card {
+        pointer-events: auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 14px;
+        padding: 9px 14px;
+        border-radius: 16px;
+        background: rgba(10, 8, 6, 0.72);
+        border: 1px solid rgba(255, 180, 50, 0.25);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        font-size: 12px;
+        color: #f3dfb6;
+        text-align: center;
+      }
+
+      .guide-card strong {
+        color: #ffd250;
+      }
+
+      .credit-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        color: rgba(255, 226, 165, 0.7);
+      }
+
+      .credit-row a {
+        color: #ffb432;
+        text-decoration: none;
+        pointer-events: auto;
+      }
+
+      .overlay-msg {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        background: rgba(1, 3, 5, 0.9);
+        z-index: 30;
+        text-align: center;
+      }
+
+      .overlay-msg.hidden {
+        display: none;
+      }
+
+      .overlay-msg h1 {
+        font-size: 22px;
+        color: #ffd250;
+        text-shadow: 0 0 18px rgba(255, 140, 30, 0.45);
+      }
+
+      .overlay-msg p {
+        max-width: 340px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #d6c5a3;
+      }
+
+      .start-btn {
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 210, 80, 0.7);
+        background: linear-gradient(135deg, #ff8c1e, #ffb432);
+        color: #160c02;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 0 24px rgba(255, 140, 30, 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <video id="webcam" playsinline muted autoplay></video>
+
+    <div class="hud-top">
+      <div class="pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Loading AI Hands...</span>
+      </div>
+      <div class="controls-row">
+        <button id="fitBtn" class="pill btn-pill" type="button">Fit</button>
+        <button id="flipBtn" class="pill btn-pill" type="button">Flip</button>
+        <button id="clearBtn" class="pill btn-pill" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="guide-card">
+        <span>🖐️ <strong>Open Palm:</strong> Hand Runes</span>
+        <span>✊ + ☝️ <strong>Fist + Draw Circle:</strong> Open Portal</span>
+      </div>
+      <div class="credit-row">
+        <span>Made by <a href="https://github.com/Axxnsh" target="_blank" rel="noreferrer">@Axxnsh</a></span>
+      </div>
+    </div>
+
+    <div id="permissionOverlay" class="overlay-msg hidden">
+      <h1>Doctor Strange Portal</h1>
+      <p id="overlayText">Allow camera access to summon magical runes and draw glowing portals in the air.</p>
+      <button id="retryBtn" class="start-btn" type="button">Enable Camera</button>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const video = document.getElementById("webcam");
+      const procCanvas = document.createElement("canvas");
+      const procCtx = procCanvas.getContext("2d");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const fitBtn = document.getElementById("fitBtn");
+      const flipBtn = document.getElementById("flipBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const permissionOverlay = document.getElementById("permissionOverlay");
+      const overlayText = document.getElementById("overlayText");
+      const retryBtn = document.getElementById("retryBtn");
+
+      let facingMode = "user";
+      let fitMode = "fit"; // "fit" keeps full uncropped camera FOV; "fill" covers screen
+      let currentStream = null;
+      let handsReady = false;
+      let processingFrame = false;
+      let latestResults = null;
+
+      // Exact state mirrored from SaraWaris/doctor-strange-portal-effect/app.py
+      let portalActive = false;
+      let portalCenter = [0, 0];
+      let portalRadius = 0;
+      let portalIntensity = 0;
+      let drawingPoints = [];
+      let sparkParticles = [];
+      let portalParticles = [];
+
+      const startTime = performance.now() / 1000;
+      let lastTime = startTime;
+
+      // Exact OpenCV (B, G, R) -> Canvas RGB colors from app.py
+      const ORANGE = [255, 140, 30];
+      const GOLD = [255, 180, 50];
+      const BRIGHT_GOLD = [255, 210, 80];
+      const WHITE_GOLD = [255, 230, 150];
+
+      function rgba(rgb, a) {
+        const clamped = Math.max(0, Math.min(1, a));
+        return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${clamped.toFixed(3)})`;
+      }
+
+      function scaledColor(rgb, factor) {
+        const f = Math.max(0, Math.min(1, factor));
+        return `rgb(${Math.round(rgb[0] * f)}, ${Math.round(rgb[1] * f)}, ${Math.round(rgb[2] * f)})`;
+      }
+
+      // Gesture helpers ported 1:1 from app.py
+      function isPalmOpen(lm) {
+        const wrist = lm[0];
+        let extended = 0;
+        const tips = [8, 12, 16, 20];
+        const mcps = [5, 9, 13, 17];
+        for (let i = 0; i < 4; i++) {
+          const tip = lm[tips[i]];
+          const mcp = lm[mcps[i]];
+          const dTipWrist = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+          const dMcpWrist = Math.hypot(mcp.x - wrist.x, mcp.y - wrist.y);
+          if (dTipWrist > dMcpWrist * 1.3) extended += 1;
+        }
+        const thumbTip = lm[4];
+        const thumbIp = lm[3];
+        if (Math.abs(thumbTip.x - thumbIp.x) > 0.02 || Math.abs(thumbTip.y - thumbIp.y) > 0.02) {
+          extended += 1;
+        }
+        return extended >= 4;
+      }
+
+      function isFist(lm) {
+        const wrist = lm[0];
+        let curled = 0;
+        const tips = [8, 12, 16, 20];
+        const mcps = [5, 9, 13, 17];
+        for (let i = 0; i < 4; i++) {
+          const tip = lm[tips[i]];
+          const mcp = lm[mcps[i]];
+          const dTipWrist = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+          const dMcpWrist = Math.hypot(mcp.x - wrist.x, mcp.y - wrist.y);
+          if (dTipWrist < dMcpWrist * 1.1) curled += 1;
+        }
+        return curled >= 3;
+      }
+
+      function getPalmCenter(lm, drawRect) {
+        const wrist = lm[0];
+        const middleMcp = lm[9];
+        const nx = (wrist.x + middleMcp.x) * 0.5;
+        const ny = (wrist.y + middleMcp.y) * 0.5;
+        return [drawRect.x + nx * drawRect.w, drawRect.y + ny * drawRect.h];
+      }
+
+      function getPalmSize(lm, drawRect) {
+        const wrist = lm[0];
+        const middleMcp = lm[9];
+        return Math.hypot(
+          (wrist.x - middleMcp.x) * drawRect.w,
+          (wrist.y - middleMcp.y) * drawRect.h
+        );
+      }
+
+      function checkCircleGesture(points, minPerimeter, closeThreshold) {
+        if (points.length < 20) return [false, null, 0];
+        const endPt = points[points.length - 1];
+        let pathDist = 0;
+
+        for (let i = points.length - 2; i >= 0; i--) {
+          const dx = points[i + 1][0] - points[i][0];
+          const dy = points[i + 1][1] - points[i][1];
+          pathDist += Math.hypot(dx, dy);
+
+          if (pathDist > minPerimeter) {
+            const distToOld = Math.hypot(endPt[0] - points[i][0], endPt[1] - points[i][1]);
+            if (distToOld < closeThreshold) {
+              const loopPoints = points.slice(i);
+              let sumX = 0;
+              let sumY = 0;
+              for (const p of loopPoints) {
+                sumX += p[0];
+                sumY += p[1];
+              }
+              const cx = sumX / loopPoints.length;
+              const cy = sumY / loopPoints.length;
+              let sumR = 0;
+              for (const p of loopPoints) {
+                sumR += Math.hypot(p[0] - cx, p[1] - cy);
+              }
+              const avgRadius = sumR / loopPoints.length;
+              return [true, [cx, cy], avgRadius];
+            }
+          }
+        }
+        return [false, null, 0];
+      }
+
+      class Spark {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.vx = (Math.random() * 4 - 2) * 60;
+          this.vy = (Math.random() * 4 - 2 + 1.0) * 60;
+          this.life = 0.3 + Math.random() * 0.3;
+          this.maxLife = this.life;
+          this.size = 2 + Math.floor(Math.random() * 3);
+        }
+
+        update(dt) {
+          this.x += this.vx * dt;
+          this.y += this.vy * dt;
+          this.life -= dt;
+          return this.life > 0;
+        }
+
+        draw(c) {
+          const alpha = Math.max(0, this.life / this.maxLife);
+          const r = Math.round(255 * alpha);
+          const g = Math.round(140 * alpha + 80 * (1 - alpha));
+          const b = Math.round(30 * alpha);
+          c.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          c.beginPath();
+          c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      class Particle {
+        constructor(cx, cy, radius) {
+          const angle = Math.random() * Math.PI * 2;
+          const r = radius * (0.9 + Math.random() * 0.2);
+          this.x = cx + r * Math.cos(angle);
+          this.y = cy + r * Math.sin(angle);
+          this.vx = (Math.random() * 3 - 1.5) * 60;
+          this.vy = (Math.random() * 3 - 1.5) * 60;
+          this.life = 0.3 + Math.random() * 0.7;
+          this.maxLife = this.life;
+          this.size = 1 + Math.floor(Math.random() * 3);
+        }
+
+        update(dt) {
+          this.x += this.vx * dt;
+          this.y += this.vy * dt;
+          this.life -= dt;
+          return this.life > 0;
+        }
+
+        draw(c) {
+          const alpha = Math.max(0, this.life / this.maxLife);
+          const r = Math.round(255 * alpha);
+          const g = Math.round(140 * alpha + 80 * (1 - alpha));
+          const b = Math.round(30 * alpha);
+          c.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          c.beginPath();
+          c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      function drawRuneSegments(cx, cy, radius, angleOffset, numSegments, thickness, color, alpha) {
+        const segAngle = (Math.PI * 2) / numSegments;
+        const arcLen = segAngle * 0.4;
+        ctx.strokeStyle = rgba(color, alpha);
+        ctx.lineWidth = thickness;
+        ctx.lineCap = "round";
+
+        for (let i = 0; i < numSegments; i++) {
+          const startAngle = angleOffset + i * segAngle;
+          const endAngle = startAngle + arcLen;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.stroke();
+        }
+      }
+
+      function drawGeometricSymbols(cx, cy, radius, angleOffset, numSymbols, color, alpha) {
+        const size = Math.max(3, radius * 0.06);
+        ctx.strokeStyle = rgba(color, alpha);
+        ctx.lineWidth = 1.25;
+
+        for (let i = 0; i < numSymbols; i++) {
+          const angle = angleOffset + i * ((Math.PI * 2) / numSymbols);
+          const sx = cx + radius * Math.cos(angle);
+          const sy = cy + radius * Math.sin(angle);
+
+          ctx.beginPath();
+          if (i % 3 === 0) {
+            ctx.moveTo(sx, sy - size);
+            ctx.lineTo(sx - size * 0.866, sy + size * 0.5);
+            ctx.lineTo(sx + size * 0.866, sy + size * 0.5);
+            ctx.closePath();
+          } else if (i % 3 === 1) {
+            ctx.moveTo(sx, sy - size);
+            ctx.lineTo(sx + size, sy);
+            ctx.lineTo(sx, sy + size);
+            ctx.lineTo(sx - size, sy);
+            ctx.closePath();
+          } else {
+            ctx.arc(sx, sy, size, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function drawMagicCircle(cx, cy, radius, t, intensity = 1.0) {
+        if (radius <= 2) return;
+        const alpha = Math.min(1.0, Math.max(0, intensity));
+
+        ctx.save();
+
+        // Outer glow rings (matching OpenCV glow_overlay addWeighted 0.5)
+        for (let g = 0; g < 3; g++) {
+          const r = radius * (1.15 + g * 0.08);
+          ctx.strokeStyle = rgba(ORANGE, alpha * (0.3 - g * 0.08) * 0.65);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Main outer bright gold + inner crisp white ring
+        ctx.strokeStyle = rgba(BRIGHT_GOLD, alpha);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.85 * alpha).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rotating rune arcs
+        drawRuneSegments(cx, cy, radius * 0.95, t * 0.8, 36, 2, GOLD, alpha * 0.9);
+        drawRuneSegments(cx, cy, radius * 0.9, -t * 0.6, 24, 3, ORANGE, alpha * 0.7);
+
+        // Rotating octagon
+        ctx.strokeStyle = rgba(BRIGHT_GOLD, alpha);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const angle = t * 0.5 + i * (Math.PI / 4);
+          const x = cx + radius * 0.82 * Math.cos(angle);
+          const y = cy + radius * 0.82 * Math.sin(angle);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // 12 radial spokes + white-gold tip nodes
+        for (let i = 0; i < 12; i++) {
+          const angle = -t * 0.4 + i * (Math.PI / 6);
+          const rOuter = radius * 0.82;
+          const rInner = radius * 0.65;
+          const x1 = cx + rOuter * Math.cos(angle);
+          const y1 = cy + rOuter * Math.sin(angle);
+          const x2 = cx + rInner * Math.cos(angle);
+          const y2 = cy + rInner * Math.sin(angle);
+
+          ctx.strokeStyle = rgba(GOLD, alpha * 0.8);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.fillStyle = rgba(WHITE_GOLD, alpha);
+          ctx.beginPath();
+          ctx.arc(x2, y2, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Inner orange circle
+        ctx.strokeStyle = rgba(ORANGE, alpha);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Two overlapping rotating squares
+        ctx.strokeStyle = rgba(BRIGHT_GOLD, alpha);
+        ctx.lineWidth = 2;
+        for (const offset of [0, Math.PI / 4]) {
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const angle = t * 1.5 + offset + i * (Math.PI / 2);
+            const x = cx + radius * 0.5 * Math.cos(angle);
+            const y = cy + radius * 0.5 * Math.sin(angle);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Geometric symbols ring
+        drawGeometricSymbols(cx, cy, radius * 0.35, -t * 2.0, 6, WHITE_GOLD, alpha);
+
+        // Pulsing core
+        const pulse = 0.5 + 0.5 * Math.sin(t * 8);
+        ctx.fillStyle = rgba(GOLD, alpha * 0.5);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = rgba(WHITE_GOLD, alpha);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.05 + 5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function computeDrawRect(srcW, srcH, dstW, dstH) {
+        if (!srcW || !srcH) return { x: 0, y: 0, w: dstW, h: dstH };
+        const scale =
+          fitMode === "fit"
+            ? Math.min(dstW / srcW, dstH / srcH)
+            : Math.max(dstW / srcW, dstH / srcH);
+        const w = srcW * scale;
+        const h = srcH * scale;
+        return {
+          x: (dstW - w) * 0.5,
+          y: (dstH - h) * 0.5,
+          w,
+          h,
+        };
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // MediaPipe Hands setup
+      const hands = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
+      });
+      hands.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.6,
+        minTrackingConfidence: 0.6,
+      });
+
+      hands.onResults((results) => {
+        latestResults = results;
+        if (!handsReady) {
+          handsReady = true;
+          statusDot.classList.add("ready");
+          statusText.textContent = "Ready · Show Palm or Fist + Circle";
+        }
+      });
+
+      async function startCamera() {
+        permissionOverlay.classList.add("hidden");
+        statusDot.className = "dot";
+        statusText.textContent = "Starting Camera...";
+
+        if (currentStream) {
+          currentStream.getTracks().forEach((tr) => tr.stop());
+          currentStream = null;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode,
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+          });
+          currentStream = stream;
+          video.srcObject = stream;
+          await video.play();
+          statusText.textContent = handsReady
+            ? "Ready · Show Palm or Fist + Circle"
+            : "Loading AI Hands...";
+        } catch (err) {
+          overlayText.textContent =
+            "Camera permission denied or unavailable. Please allow camera access and tap Enable Camera.";
+          permissionOverlay.classList.remove("hidden");
+          statusText.textContent = "Camera blocked";
+        }
+      }
+
+      fitBtn.addEventListener("click", () => {
+        fitMode = fitMode === "fit" ? "fill" : "fit";
+        fitBtn.textContent = fitMode === "fit" ? "Fit" : "Fill";
+      });
+
+      flipBtn.addEventListener("click", () => {
+        facingMode = facingMode === "user" ? "environment" : "user";
+        latestResults = null;
+        drawingPoints = [];
+        startCamera();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        portalActive = false;
+        portalIntensity = 0;
+        drawingPoints = [];
+        sparkParticles = [];
+        portalParticles = [];
+      });
+
+      retryBtn.addEventListener("click", startCamera);
+
+      // Update offscreen video frame -> MediaPipe asynchronously without stalling 60fps render
+      async function pumpHands() {
+        if (
+          !processingFrame &&
+          video.readyState >= 2 &&
+          video.videoWidth > 0 &&
+          video.videoHeight > 0
+        ) {
+          processingFrame = true;
+          try {
+            const maxDim = 640;
+            const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+            const pw = Math.round(video.videoWidth * scale);
+            const ph = Math.round(video.videoHeight * scale);
+            if (procCanvas.width !== pw || procCanvas.height !== ph) {
+              procCanvas.width = pw;
+              procCanvas.height = ph;
+            }
+            procCtx.save();
+            if (facingMode === "user") {
+              procCtx.translate(pw, 0);
+              procCtx.scale(-1, 1);
+            }
+            procCtx.drawImage(video, 0, 0, pw, ph);
+            procCtx.restore();
+
+            await hands.send({ image: procCanvas });
+          } catch (e) {
+            // Ignore transient frame errors while switching cameras
+          } finally {
+            processingFrame = false;
+          }
+        }
+        requestAnimationFrame(pumpHands);
+      }
+
+      function renderLoop() {
+        const now = performance.now() / 1000;
+        const dt = Math.min(0.05, Math.max(0.001, now - lastTime));
+        lastTime = now;
+        const t = now - startTime;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        // Exact dark background (5,3,1 BGR -> 1,3,5 RGB) blended 0.45 / 0.55 with camera
+        ctx.fillStyle = "rgb(1, 3, 5)";
+        ctx.fillRect(0, 0, vw, vh);
+
+        const drawRect = computeDrawRect(procCanvas.width || video.videoWidth, procCanvas.height || video.videoHeight, vw, vh);
+
+        if (procCanvas.width > 0 && procCanvas.height > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.drawImage(procCanvas, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
+          ctx.restore();
+        }
+
+        let fistPresent = false;
+        let drawingHandLandmarks = null;
+        let palmRuneCount = 0;
+
+        const minSide = Math.min(drawRect.w, drawRect.h);
+        const gestureScale = Math.max(0.5, minSide / 720);
+
+        if (
+          latestResults &&
+          latestResults.multiHandLandmarks &&
+          latestResults.multiHandedness &&
+          latestResults.multiHandedness.length === latestResults.multiHandLandmarks.length
+        ) {
+          const handsData = latestResults.multiHandLandmarks.map((lm, idx) => ({
+            lm,
+            label: latestResults.multiHandedness[idx].label,
+            palmOpen: isPalmOpen(lm),
+            fist: isFist(lm),
+            center: getPalmCenter(lm, drawRect),
+            palmSize: getPalmSize(lm, drawRect),
+          }));
+
+          // Match app.py: Left hand fist + Right hand circle, AND gracefully allow swapped fist/pointer
+          const leftFist = handsData.find((h) => h.label === "Right" && h.fist);
+          const anyFist = leftFist || handsData.find((h) => h.fist);
+
+          if (anyFist) {
+            fistPresent = true;
+            const otherHand = handsData.find((h) => h !== anyFist && !h.fist);
+            if (otherHand) drawingHandLandmarks = otherHand.lm;
+          }
+
+          for (const h of handsData) {
+            if (!h.fist && h.palmOpen && !portalActive && drawingPoints.length === 0) {
+              drawMagicCircle(ctx, h.center[0], h.center[1], h.palmSize * 1.5, t, 0.8);
+              palmRuneCount++;
+            }
+          }
+        }
+
+        if (fistPresent) {
+          if (!portalActive) {
+            if (drawingHandLandmarks) {
+              const tip = drawingHandLandmarks[8];
+              const ix = drawRect.x + tip.x * drawRect.w;
+              const iy = drawRect.y + tip.y * drawRect.h;
+              const lastPt = drawingPoints[drawingPoints.length - 1];
+              if (!lastPt || Math.hypot(ix - lastPt[0], iy - lastPt[1]) > 2) {
+                drawingPoints.push([ix, iy]);
+                for (let s = 0; s < 4; s++) {
+                  sparkParticles.push(new Spark(ix, iy));
+                }
+                if (drawingPoints.length > 100) drawingPoints.shift();
+
+                const [isCircle, center, avgRadius] = checkCircleGesture(
+                  drawingPoints,
+                  250 * gestureScale,
+                  50 * gestureScale
+                );
+                if (isCircle) {
+                  portalActive = true;
+                  portalCenter = center;
+                  portalRadius = Math.max(avgRadius, 120 * gestureScale) * 1.2;
+                  drawingPoints = [];
+                }
+              }
+            }
+          } else {
+            portalIntensity = Math.min(1.0, portalIntensity + dt * 2.0);
+            drawingPoints = [];
+          }
+        } else {
+          portalIntensity = Math.max(0.0, portalIntensity - dt * 2.0);
+          if (portalIntensity <= 0) portalActive = false;
+          drawingPoints = [];
+        }
+
+        // Draw finger spark trail (BGR 50,180,255 -> RGB 255,180,50)
+        if (drawingPoints.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = scaledColor(GOLD, 1);
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(drawingPoints[0][0], drawingPoints[0][1]);
+          for (let i = 1; i < drawingPoints.length; i++) {
+            ctx.lineTo(drawingPoints[i][0], drawingPoints[i][1]);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw active portal & portal ring particles
+        if (portalActive || portalIntensity > 0.05) {
+          drawMagicCircle(ctx, portalCenter[0], portalCenter[1], portalRadius, t, portalIntensity);
+          if (Math.random() < 0.8 * portalIntensity) {
+            portalParticles.push(new Particle(portalCenter[0], portalCenter[1], portalRadius));
+            portalParticles.push(new Particle(portalCenter[0], portalCenter[1], portalRadius));
+          }
+        }
+
+        sparkParticles = sparkParticles.filter((p) => {
+          const alive = p.update(dt);
+          if (alive) p.draw(ctx);
+          return alive;
+        });
+
+        portalParticles = portalParticles.filter((p) => {
+          const alive = p.update(dt);
+          if (alive) p.draw(ctx);
+          return alive;
+        });
+
+        if (sparkParticles.length > 300) sparkParticles = sparkParticles.slice(-200);
+        if (portalParticles.length > 400) portalParticles = portalParticles.slice(-300);
+
+        if (handsReady) {
+          if (portalActive) {
+            statusDot.className = "dot active";
+            statusText.textContent = "Portal Open! Keep Fist Held";
+          } else if (fistPresent && drawingPoints.length > 0) {
+            statusDot.className = "dot active";
+            statusText.textContent = "Draw a Circle to Open Portal...";
+          } else if (fistPresent) {
+            statusDot.className = "dot ready";
+            statusText.textContent = "Fist Held · Point Index & Circle";
+          } else if (palmRuneCount > 0) {
+            statusDot.className = "dot active";
+            statusText.textContent = "Magical Hand Runes Active";
+          } else {
+            statusDot.className = "dot ready";
+            statusText.textContent = "Ready · Show Palm or Fist + Circle";
+          }
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      startCamera();
+      requestAnimationFrame(pumpHands);
+      requestAnimationFrame(renderLoop);
+    </script>
+  </body>
+</html>

@@ -4,6 +4,10 @@ Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, cust
 
 **Live Site:** https://axxnsh.github.io/creative-code-reels/
 
+## 🌀 Doctor Strange Portal Effect — [doctor-strange-portal](./doctor-strange-portal)
+
+Real-time Doctor Strange webcam effect using MediaPipe Hands + HTML5 Canvas: hold an open palm to summon rotating magical hand runes, or make a fist with one hand and trace a circle with your other index finger to ignite sparks and open a glowing portal. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/doctor-strange-portal/)
+
 ## 🖐️ Hand Gesture Project — [hand-gesture-project](./hand-gesture-project)
 
 Browser-based hand-gesture visualizer using MediaPipe Hand Landmarker + Three.js GPU particle effects (`Hollow Purple`, `Infinite Void`, `Cursed Reversal: Red`, `Malevolent Shrine`, two-hand combos) plus a standalone JARVIS-style `solar-system.html` viewer. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/) · [🌌 Solar System](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/solar-system.html)
