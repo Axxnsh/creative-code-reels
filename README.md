@@ -4,10 +4,6 @@ Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, cust
 
 **Live Site:** https://axxnsh.github.io/creative-code-reels/
 
-## 🥷 VanishCam Mobile — [vanish-cam](./vanish-cam)
-
-Mobile-friendly browser demo using MediaPipe Tasks Vision (`ImageSegmenter` + `HandLandmarker`) for live gesture-triggered disappearance effects (Dissolve, Particles, Naruto Smoke + Log, Goku Teleport, Itachi Crows). [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/vanish-cam/)
-
 ## 🌸 BLOOM.exe — [bloom-exe](./bloom-exe)
 
 Split-screen dark code IDE & terminal paired with a procedural 3D Pink Lily bloom in Three.js + GLSL. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/bloom-exe/)
