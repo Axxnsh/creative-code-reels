@@ -51,7 +51,6 @@
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
     }
 
     /* Top bar */
@@ -322,6 +321,7 @@
         <span id="statusText">Loading AI…</span>
       </div>
       <div class="top-actions">
+        <button id="fitBtn" class="icon-btn" type="button">🔍 Fit</button>
         <button id="flipBtn" class="icon-btn" type="button">🔄 Flip</button>
         <button id="muteBtn" class="icon-btn" type="button">🔊</button>
       </div>
@@ -379,6 +379,7 @@
     const simBtn = document.getElementById('simBtn');
     const errMsg = document.getElementById('errMsg');
     const flipBtn = document.getElementById('flipBtn');
+    const fitBtn = document.getElementById('fitBtn');
     const muteBtn = document.getElementById('muteBtn');
     const bgBtn = document.getElementById('bgBtn');
     const vanishBtn = document.getElementById('vanishBtn');
@@ -393,15 +394,34 @@
     const fgCanvas = document.createElement('canvas');
     const fgCtx = fgCanvas.getContext('2d', { willReadFrequently: true });
 
-    const PROC_W = 360;
-    const PROC_H = 480;
+    let PROC_W = 360;
+    let PROC_H = 480;
     procCanvas.width = bgCanvas.width = fgCanvas.width = PROC_W;
     procCanvas.height = bgCanvas.height = fgCanvas.height = PROC_H;
+
+    function syncProcSize(vw, vh) {
+      if (!vw || !vh) return;
+      const maxDim = 480;
+      const s = maxDim / Math.max(vw, vh);
+      const nw = Math.max(160, Math.round(vw * s));
+      const nh = Math.max(160, Math.round(vh * s));
+      if (nw !== PROC_W || nh !== PROC_H) {
+        PROC_W = nw;
+        PROC_H = nh;
+        procCanvas.width = bgCanvas.width = fgCanvas.width = PROC_W;
+        procCanvas.height = bgCanvas.height = fgCanvas.height = PROC_H;
+        latestMask = null;
+        hasBg = false;
+        bgBtn.classList.remove('ready');
+        bgBtn.textContent = '📸 Capture BG';
+      }
+    }
 
     let facingMode = 'user';
     let stream = null;
     let simMode = false;
     let muted = false;
+    let fillScreen = false;
     let hasBg = false;
 
     let imageSegmenter = null;
@@ -554,16 +574,27 @@
       errMsg.textContent = '';
       try {
         if (stream) stream.getTracks().forEach((t) => t.stop());
+        // Keep constraints minimal so mobile opens the wide native sensor (no digital crop)
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode,
-            width: { ideal: 720 },
-            height: { ideal: 1280 },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
           },
           audio: false,
         });
+        const track = stream.getVideoTracks()[0];
+        if (track && track.getCapabilities && track.applyConstraints) {
+          const caps = track.getCapabilities();
+          if (caps && caps.zoom && typeof caps.zoom.min === 'number') {
+            try { await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }); } catch {}
+          }
+        }
         video.srcObject = stream;
         await video.play();
+        if (video.videoWidth && video.videoHeight) {
+          syncProcSize(video.videoWidth, video.videoHeight);
+        }
         simMode = false;
         startOverlay.classList.add('hidden');
         ensureAudio();
@@ -577,7 +608,8 @@
       if (simMode) {
         drawSimulatedRoom(bgCtx, PROC_W, PROC_H);
       } else if (video.readyState >= 2) {
-        drawVideoCover(bgCtx, video, PROC_W, PROC_H, facingMode === 'user');
+        syncProcSize(video.videoWidth, video.videoHeight);
+        drawVideoExact(bgCtx, video, PROC_W, PROC_H, facingMode === 'user');
       }
       hasBg = true;
       bgBtn.classList.add('ready');
@@ -847,6 +879,11 @@
       if (!simMode) startCamera();
     });
 
+    fitBtn.addEventListener('click', () => {
+      fillScreen = !fillScreen;
+      fitBtn.textContent = fillScreen ? '🔍 Fill' : '🔍 Fit';
+    });
+
     muteBtn.addEventListener('click', () => {
       muted = !muted;
       muteBtn.textContent = muted ? '🔇' : '🔊';
@@ -865,20 +902,13 @@
     // =========================================================
     // 6. DRAWING HELPERS & SIMULATED DEMO FALLBACK
     // =========================================================
-    function drawVideoCover(c, vid, w, h, mirror) {
-      const vw = vid.videoWidth || w;
-      const vh = vid.videoHeight || h;
-      const scale = Math.max(w / vw, h / vh);
-      const dw = vw * scale;
-      const dh = vh * scale;
-      const dx = (w - dw) / 2;
-      const dy = (h - dh) / 2;
+    function drawVideoExact(c, vid, w, h, mirror) {
       c.save();
       if (mirror) {
         c.translate(w, 0);
         c.scale(-1, 1);
       }
-      c.drawImage(vid, dx, dy, dw, dh);
+      c.drawImage(vid, 0, 0, w, h);
       c.restore();
     }
 
@@ -943,7 +973,8 @@
         drawSimulatedPerson(fgCtx, PROC_W, PROC_H, t);
         procCtx.drawImage(fgCanvas, 0, 0);
       } else if (video.readyState >= 2) {
-        drawVideoCover(procCtx, video, PROC_W, PROC_H, facingMode === 'user');
+        syncProcSize(video.videoWidth, video.videoHeight);
+        drawVideoExact(procCtx, video, PROC_W, PROC_H, facingMode === 'user');
         if (!hasBg) {
           bgCtx.drawImage(procCanvas, 0, 0);
         }
@@ -1008,7 +1039,7 @@
       const cw = canvas.width, ch = canvas.height;
       ctx.clearRect(0, 0, cw, ch);
 
-      const scale = Math.max(cw / PROC_W, ch / PROC_H);
+      const scale = fillScreen ? Math.max(cw / PROC_W, ch / PROC_H) : Math.min(cw / PROC_W, ch / PROC_H);
       const dw = PROC_W * scale;
       const dh = PROC_H * scale;
       const dx = (cw - dw) / 2;
