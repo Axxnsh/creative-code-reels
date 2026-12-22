@@ -535,8 +535,9 @@
   </div>
 
   <div id="reelOuterBar">
+    <button class="btn solar" id="rDownloadBtn" type="button">⬇️ Download Video (29s)</button>
     <button class="btn" id="rReplayBtn" type="button">🔄 Replay</button>
-    <button class="btn solar" id="rCleanBtn" type="button">🎥 Clean Record</button>
+    <button class="btn" id="rCleanBtn" type="button">🎥 Clean Record</button>
     <button class="btn" id="rExitBtn" type="button">✕ Exit Reel</button>
   </div>
 
@@ -610,7 +611,7 @@
     }
 
     const initSize = getViewSize();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     const dprLimit = quality === 'low' ? 1.0 : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprLimit));
     renderer.setSize(initSize.w, initSize.h);
@@ -1579,7 +1580,370 @@
       }
     }
 
+    const rDownloadBtn = document.getElementById('rDownloadBtn');
+
+    // =========================================================
+    // 1080x1920 9:16 REEL VIDEO EXPORT (MediaRecorder)
+    // =========================================================
+    let exportCanvas = null;
+    let exportCtx = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isExporting = false;
+    let exportPrevSim = 0;
+    let exportMime = 'video/webm';
+
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function tokenizeJsForExport(raw) {
+      if (raw.trimStart().startsWith('//')) return [{ text: raw, color: '#64748b' }];
+      const tokens = [];
+      const re = /('[^']*'|\b(?:const|let|true|false)\b|\b\d[\d_.]*\b|\.[a-zA-Z_]\w*)/g;
+      let last = 0;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        if (m.index > last) tokens.push({ text: raw.slice(last, m.index), color: '#cbd5e1' });
+        const tok = m[0];
+        let color = '#cbd5e1';
+        if (tok.startsWith("'")) color = '#86efac';
+        else if (tok === 'const' || tok === 'let' || tok === 'true' || tok === 'false') color = '#c084fc';
+        else if (/^\d/.test(tok)) color = '#fbbf24';
+        else if (tok.startsWith('.')) color = '#67e8f9';
+        tokens.push({ text: tok, color });
+        last = re.lastIndex;
+      }
+      if (last < raw.length) tokens.push({ text: raw.slice(last), color: '#cbd5e1' });
+      return tokens;
+    }
+
+    function drawExportFrame(t, realTime) {
+      if (!exportCtx) return;
+      const c = exportCtx;
+      const EW = 1080;
+      const EH = 1920;
+
+      c.fillStyle = '#04050c';
+      c.fillRect(0, 0, EW, EH);
+
+      const pct = Math.min(100, Math.round((t / DURATION) * 100));
+      const pCount = Math.round(COUNT * smoothstep(0.2, 4.3, t));
+      const sec = Math.floor(t);
+      const dist = camera.position.distanceTo(controls.target);
+      const zoomVal = Math.max(1.0, 42.0 / Math.max(dist, 0.8));
+      const sc = getReelScript(t);
+
+      // 1. Top visual macOS window (1024 x 1130)
+      const vx = 28, vy = 28, vw = 1024, vh = 1130;
+      c.save();
+      roundRectPath(c, vx, vy, vw, vh, 24);
+      c.fillStyle = '#02030a';
+      c.fill();
+      c.clip();
+
+      // Chrome header bar
+      c.fillStyle = 'rgba(12, 14, 24, 0.94)';
+      c.fillRect(vx, vy, vw, 58);
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(vx, vy + 58);
+      c.lineTo(vx + vw, vy + 58);
+      c.stroke();
+
+      [
+        { x: vx + 28, col: '#ff5f56' },
+        { x: vx + 52, col: '#ffbd2e' },
+        { x: vx + 76, col: '#27c93f' },
+      ].forEach((d) => {
+        c.fillStyle = d.col;
+        c.beginPath();
+        c.arc(d.x, vy + 29, 8.5, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      c.font = '600 21px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      c.fillStyle = '#94a3b8';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillText('Cosmic_Galaxy.tsx — Three.js + GLSL', vx + 104, vy + 30);
+      c.textAlign = 'right';
+      c.fillText('@axxnsh', vx + vw - 22, vy + 30);
+
+      // WebGL canvas cover draw
+      const gx = vx, gy = vy + 58, gw = vw, gh = vh - 58;
+      if (canvas.width > 0 && canvas.height > 0) {
+        const s = Math.max(gw / canvas.width, gh / canvas.height);
+        const dw = canvas.width * s;
+        const dh = canvas.height * s;
+        c.drawImage(canvas, gx + (gw - dw) * 0.5, gy + (gh - dh) * 0.5, dw, dh);
+      }
+
+      // Top-left HUD
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.font = '600 18px ui-monospace, Consolas, monospace';
+      c.fillStyle = 'rgba(148,163,184,0.85)';
+      c.fillText('PARTICLES', gx + 24, gy + 20);
+      c.font = '800 38px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#f8fafc';
+      const pTxt = pCount.toLocaleString();
+      c.fillText(pTxt, gx + 24, gy + 44);
+      const pw = c.measureText(pTxt).width;
+      c.font = '500 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = 'rgba(148,163,184,0.85)';
+      c.fillText(` / ${COUNT.toLocaleString()}`, gx + 28 + pw, gy + 58);
+
+      c.font = '600 18px ui-monospace, Consolas, monospace';
+      c.fillText('WORLDS', gx + 24, gy + 96);
+      c.font = '800 31px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#f8fafc';
+      const wTxt = String(sc.worldsCount);
+      c.fillText(wTxt, gx + 24, gy + 118);
+      const ww = c.measureText(wTxt).width;
+      c.font = '500 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = 'rgba(148,163,184,0.85)';
+      c.fillText(' / 7', gx + 28 + ww, gy + 126);
+
+      c.font = '600 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#7dd3fc';
+      c.fillText(sc.world, gx + 24, gy + 158);
+
+      // Top-right HUD
+      c.textAlign = 'right';
+      c.font = '600 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#cbd5e1';
+      c.fillText(`00:${String(sec).padStart(2, '0')}`, gx + gw - 24, gy + 20);
+      c.font = '700 21px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#fde68a';
+      c.fillText(sc.badge, gx + gw - 24, gy + 48);
+      c.font = '600 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#cbd5e1';
+      c.fillText(`zoom ${zoomVal.toFixed(1)}×`, gx + gw - 24, gy + 76);
+
+      // Bottom stage strip & footer inside top window
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(gx + 20, vy + vh - 78);
+      c.lineTo(gx + gw - 20, vy + vh - 78);
+      c.stroke();
+
+      const stageNames = ['GALAXY', 'SUN', 'EARTH', 'RARE WORLDS', 'PORTAL'];
+      stageNames.forEach((st, idx) => {
+        const sx = gx + 24 + idx * ((gw - 48) / 4);
+        c.textAlign = idx === 0 ? 'left' : idx === 4 ? 'right' : 'center';
+        c.font = idx === sc.strip ? '700 17px ui-monospace, Consolas, monospace' : '600 17px ui-monospace, Consolas, monospace';
+        c.fillStyle = idx === sc.strip ? '#f8fafc' : 'rgba(148,163,184,0.55)';
+        c.fillText(st, sx, vy + vh - 66);
+      });
+
+      c.textAlign = 'left';
+      c.font = '600 18px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#4ade80';
+      c.fillText('●', gx + 24, vy + vh - 34);
+      c.fillStyle = 'rgba(148,163,184,0.8)';
+      c.fillText(`live · three.js · glsl · bloom · ${pct}%`, gx + 44, vy + vh - 34);
+      c.textAlign = 'right';
+      c.fillText('@axxnsh', gx + gw - 24, vy + vh - 34);
+
+      c.restore();
+      roundRectPath(c, vx, vy, vw, vh, 24);
+      c.strokeStyle = 'rgba(255,255,255,0.14)';
+      c.lineWidth = 2;
+      c.stroke();
+
+      // 2. Middle POV Hook
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      c.fillStyle = '#f8fafc';
+      c.fillText('POV: I coded 95,000 stars, Earth & rare worlds…', EW / 2, 1222);
+
+      const grad = c.createLinearGradient(220, 0, 860, 0);
+      grad.addColorStop(0, '#fde68a');
+      grad.addColorStop(0.5, '#67e8f9');
+      grad.addColorStop(1, '#e879f9');
+      c.fillStyle = grad;
+      c.font = '700 31px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      c.fillText(sc.hook2, EW / 2, 1272);
+
+      // 3. Bottom Code Editor (1024 x 566)
+      const cx = 28, cy = 1326, cw = 1024, ch = 566;
+      c.save();
+      roundRectPath(c, cx, cy, cw, ch, 24);
+      c.fillStyle = '#080a12';
+      c.fill();
+      c.clip();
+
+      c.fillStyle = '#0d101b';
+      c.fillRect(cx, cy, cw, 58);
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(cx, cy + 58);
+      c.lineTo(cx + cw, cy + 58);
+      c.stroke();
+
+      [
+        { x: cx + 28, col: '#ff5f56' },
+        { x: cx + 52, col: '#ffbd2e' },
+        { x: cx + 76, col: '#27c93f' },
+      ].forEach((d) => {
+        c.fillStyle = d.col;
+        c.beginPath();
+        c.arc(d.x, cy + 29, 8.5, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.font = '600 20px ui-monospace, Consolas, monospace';
+      c.fillStyle = '#f8fafc';
+      c.fillText('galaxyPortal.js', cx + 108, cy + 29);
+      c.fillStyle = '#a855f7';
+      c.fillRect(cx + 108, cy + 54, 182, 3);
+      c.fillStyle = '#64748b';
+      c.fillText('planetShaders.glsl   constellation.js', cx + 318, cy + 29);
+      c.textAlign = 'right';
+      c.fillText('@axxnsh', cx + cw - 22, cy + 29);
+
+      // Typed lines
+      const totalChars = sc.lines.reduce((acc, s) => acc + s.length, 0);
+      const frac = Math.min(1, Math.max(0.08, (t - sc.phaseStart) / Math.max(0.5, sc.phaseEnd - sc.phaseStart)));
+      let rem = Math.round(totalChars * frac);
+
+      c.font = '500 23px ui-monospace, Consolas, monospace';
+      c.textBaseline = 'top';
+      sc.lines.forEach((line, idx) => {
+        const take = Math.min(line.length, Math.max(0, rem));
+        rem -= take;
+        const slice = line.slice(0, take);
+        const ly = cy + 94 + idx * 54;
+        c.textAlign = 'right';
+        c.fillStyle = '#475569';
+        c.fillText(String(sc.startLine + idx), cx + 44, ly);
+
+        c.textAlign = 'left';
+        let lx = cx + 68;
+        const toks = tokenizeJsForExport(slice);
+        for (const tk of toks) {
+          c.fillStyle = tk.color;
+          c.fillText(tk.text, lx, ly);
+          lx += c.measureText(tk.text).width;
+        }
+        const showCur = (take < line.length && rem === 0) || (idx === sc.lines.length - 1 && frac >= 1);
+        if (showCur && Math.floor(realTime * 2.5) % 2 === 0) {
+          c.fillStyle = '#f472b6';
+          c.fillRect(lx + 4, ly + 2, 12, 24);
+        }
+      });
+
+      // Editor footer
+      c.strokeStyle = 'rgba(255,255,255,0.07)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(cx, cy + ch - 52);
+      c.lineTo(cx + cw, cy + ch - 52);
+      c.stroke();
+
+      c.textBaseline = 'middle';
+      c.font = '600 18px ui-monospace, Consolas, monospace';
+      c.textAlign = 'left';
+      c.fillStyle = '#4ade80';
+      c.fillText('●', cx + 22, cy + ch - 26);
+      c.fillStyle = '#64748b';
+      c.fillText('live · three.js · UTF-8', cx + 42, cy + ch - 26);
+      c.textAlign = 'right';
+      c.fillStyle = '#e2e8f0';
+      c.fillText('@AXXNSH · MADE WITH CODE', cx + cw - 22, cy + ch - 26);
+
+      c.restore();
+      roundRectPath(c, cx, cy, cw, ch, 24);
+      c.strokeStyle = 'rgba(255,255,255,0.14)';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+
+    function pickVideoMime() {
+      if (typeof MediaRecorder === 'undefined') return null;
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4;codecs=h264',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+      return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function stopReelExport() {
+      if (!isExporting) return;
+      isExporting = false;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      rDownloadBtn.textContent = '⬇️ Download Video (29s)';
+    }
+
+    function startReelExport() {
+      if (isExporting) {
+        stopReelExport();
+        return;
+      }
+      const mime = pickVideoMime();
+      if (mime === null) {
+        alert('Your browser does not support video recording. Please use Chrome/Edge or screen-record cleanly.');
+        return;
+      }
+      if (!exportCanvas) {
+        exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 1080;
+        exportCanvas.height = 1920;
+        exportCtx = exportCanvas.getContext('2d');
+      }
+      recordedChunks = [];
+      exportMime = mime || 'video/webm';
+
+      resetSequence(0);
+      exportPrevSim = 0;
+      drawExportFrame(0, performance.now() * 0.001);
+
+      const stream = exportCanvas.captureStream(30);
+      const opts = exportMime ? { mimeType: exportMime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+      mediaRecorder = new MediaRecorder(stream, opts);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (!recordedChunks.length) return;
+        const ext = exportMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recordedChunks, { type: exportMime || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `axxnsh-galaxy-reel.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      };
+
+      isExporting = true;
+      mediaRecorder.start(250);
+    }
+
     function setReelMode(next) {
+      if (!next && isExporting) stopReelExport();
       reelMode = next;
       document.body.classList.toggle('reel-mode', next);
       if (next) resetSequence(0);
@@ -1588,7 +1952,11 @@
 
     document.getElementById('reelBtn').addEventListener('click', () => setReelMode(true));
     document.getElementById('rExitBtn').addEventListener('click', () => setReelMode(false));
-    document.getElementById('rReplayBtn').addEventListener('click', () => resetSequence(0));
+    document.getElementById('rReplayBtn').addEventListener('click', () => {
+      if (isExporting) stopReelExport();
+      resetSequence(0);
+    });
+    rDownloadBtn.addEventListener('click', startReelExport);
     document.getElementById('rCleanBtn').addEventListener('click', () => {
       rOuterBar.classList.toggle('clean');
     });
@@ -1608,6 +1976,17 @@
       updateReelHud(simTime);
       controls.update();
       composer.render();
+
+      if (isExporting) {
+        if (simTime < exportPrevSim && exportPrevSim > DURATION * 0.75) {
+          stopReelExport();
+        } else {
+          exportPrevSim = simTime;
+          drawExportFrame(simTime, realTime);
+          const pct = Math.min(99, Math.round((simTime / DURATION) * 100));
+          rDownloadBtn.textContent = `⏹ Saving ${pct}% (00:${String(Math.floor(simTime)).padStart(2, '0')}/00:29)`;
+        }
+      }
     }
     requestAnimationFrame(animate);
   </script>
