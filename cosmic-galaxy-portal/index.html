@@ -158,6 +158,309 @@
       #controls { top: auto; bottom: 92px; right: 50%; transform: translateX(50%); }
       #planetBar { width: calc(100% - 20px); border-radius: 14px; }
     }
+
+    /* =========================================================
+       9:16 VIRAL REEL MODE (?reel=1)
+       ========================================================= */
+    #reelCard {
+      width: 100%;
+      height: 100%;
+    }
+    #reelVisualWin {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #reelVisualWin canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #reelTopBar, #reelHudOverlay, #reelHook, #reelCodeWin, #reelOuterBar {
+      display: none;
+    }
+
+    body.reel-mode {
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    body.reel-mode #hud,
+    body.reel-mode #controls,
+    body.reel-mode #planetBar,
+    body.reel-mode #hint {
+      display: none !important;
+    }
+    body.reel-mode #reelCard {
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      max-height: 920px;
+      max-width: 518px;
+      background: #04050c;
+      border-radius: 18px;
+      padding: 10px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      body.reel-mode #reelCard {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        padding: 8px 10px 10px;
+      }
+    }
+    body.reel-mode #reelVisualWin {
+      position: relative;
+      inset: auto;
+      flex: 1 1 60%;
+      min-height: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #02030a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.reel-mode #reelTopBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      background: rgba(12, 14, 24, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #94a3b8;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+    .mac-dots {
+      display: inline-flex;
+      gap: 5px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .mac-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .mac-dots .r { background: #ff5f56; }
+    .mac-dots .y { background: #ffbd2e; }
+    .mac-dots .g { background: #27c93f; }
+    #reelCanvasWrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+    body.reel-mode #reelHudOverlay {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .rh-tl {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rh-k {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.8);
+      text-transform: uppercase;
+    }
+    .rh-v {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.05;
+      text-shadow: 0 0 14px rgba(103, 232, 249, 0.45);
+    }
+    .rh-v small {
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(148, 163, 184, 0.85);
+    }
+    .rh-sub {
+      margin-top: 3px;
+      font-size: 9.5px;
+      color: #7dd3fc;
+      opacity: 0.9;
+    }
+    .rh-tr {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      text-align: right;
+      font-size: 9.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .rh-tr .live-stage {
+      color: #fde68a;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+    }
+    .rh-bottom-stages {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      color: rgba(148, 163, 184, 0.55);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 5px;
+    }
+    .rh-bottom-stages span.on {
+      color: #f8fafc;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+    }
+    .rh-footer {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: rgba(148, 163, 184, 0.75);
+    }
+    .rh-footer .dot {
+      color: #4ade80;
+    }
+
+    body.reel-mode #reelHook {
+      display: block;
+      text-align: center;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+    #reelHook .h1 {
+      font-size: clamp(13px, 2.1vh, 16px);
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    #reelHook .h2 {
+      font-size: clamp(12.5px, 2vh, 15.5px);
+      font-weight: 700;
+      margin-top: 2px;
+      background: linear-gradient(90deg, #fde68a, #67e8f9, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.reel-mode #reelCodeWin {
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 28%;
+      min-height: 138px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #080a12;
+      overflow: hidden;
+    }
+    .rc-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #0d101b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #64748b;
+    }
+    .rc-tab-list {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .rc-tab.active {
+      color: #f8fafc;
+      border-bottom: 1.5px solid #a855f7;
+      padding-bottom: 2px;
+    }
+    .rc-body {
+      flex: 1;
+      padding: 9px 11px;
+      font: 500 clamp(10px, 1.45vh, 11.5px)/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #cbd5e1;
+      overflow: hidden;
+    }
+    .rc-line {
+      display: flex;
+      gap: 10px;
+      white-space: pre;
+    }
+    .rc-ln {
+      color: #475569;
+      min-width: 14px;
+      text-align: right;
+      user-select: none;
+    }
+    .tk-c { color: #64748b; font-style: italic; }
+    .tk-k { color: #c084fc; }
+    .tk-s { color: #86efac; }
+    .tk-n { color: #fbbf24; }
+    .tk-f { color: #67e8f9; }
+    .rc-cur {
+      display: inline-block;
+      width: 6px;
+      height: 12px;
+      background: #f472b6;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blinkCur 0.8s steps(2, start) infinite;
+    }
+    @keyframes blinkCur { 50% { opacity: 0; } }
+    .rc-foot {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font: 600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #64748b;
+    }
+    .rc-foot .brand {
+      color: #e2e8f0;
+      letter-spacing: 0.05em;
+    }
+
+    body.reel-mode #reelOuterBar {
+      display: flex;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      gap: 6px;
+      z-index: 30;
+    }
+    body.reel-mode #reelOuterBar.clean {
+      opacity: 0.08;
+    }
+    body.reel-mode #reelOuterBar.clean:hover {
+      opacity: 1;
+    }
   </style>
   <script type="importmap">
     {
@@ -169,7 +472,73 @@
   </script>
 </head>
 <body>
-  <canvas id="gl"></canvas>
+  <div id="reelCard">
+    <div id="reelVisualWin">
+      <div id="reelTopBar">
+        <div>
+          <span class="mac-dots"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span>Cosmic_Galaxy.tsx — Three.js + GLSL</span>
+        </div>
+        <span>@axxnsh</span>
+      </div>
+      <div id="reelCanvasWrap">
+        <canvas id="gl"></canvas>
+        <div id="reelHudOverlay">
+          <div class="rh-tl">
+            <span class="rh-k">particles</span>
+            <span class="rh-v"><span id="rParticles">0</span> <small>/ 95,000</small></span>
+            <span class="rh-k" style="margin-top:4px;">worlds</span>
+            <span class="rh-v" style="font-size:15px;"><span id="rWorlds">0</span> <small>/ 7</small></span>
+            <span class="rh-sub" id="rWorldName">✨ Singularity</span>
+          </div>
+          <div class="rh-tr">
+            <div id="rClock">00:00</div>
+            <div class="live-stage" id="rStageBadge">● GALAXY SPREAD</div>
+            <div>zoom <span id="rZoom">14.2×</span></div>
+          </div>
+          <div class="rh-bottom-stages" id="rStageStrip">
+            <span class="on">GALAXY</span>
+            <span>SUN</span>
+            <span>EARTH</span>
+            <span>RARE WORLDS</span>
+            <span>PORTAL</span>
+          </div>
+          <div class="rh-footer">
+            <span><span class="dot">●</span> live · three.js · glsl · bloom · <span id="rPct">0%</span></span>
+            <span>@axxnsh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reelHook">
+      <div class="h1" id="rHook1">POV: I coded 95,000 stars, Earth &amp; rare worlds…</div>
+      <div class="h2" id="rHook2">from a single dot of light 🌌</div>
+    </div>
+
+    <div id="reelCodeWin">
+      <div class="rc-tabs">
+        <div class="rc-tab-list">
+          <span class="mac-dots"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+          <span class="rc-tab active">galaxyPortal.js</span>
+          <span class="rc-tab">planetShaders.glsl</span>
+          <span class="rc-tab">constellation.js</span>
+        </div>
+        <span>@axxnsh</span>
+      </div>
+      <div class="rc-body" id="rCodeBody"></div>
+      <div class="rc-foot">
+        <span><span style="color:#4ade80;">●</span> live · three.js · UTF-8</span>
+        <span class="brand">@AXXNSH · MADE WITH CODE</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="reelOuterBar">
+    <button class="btn" id="rReplayBtn" type="button">🔄 Replay</button>
+    <button class="btn solar" id="rCleanBtn" type="button">🎥 Clean Record</button>
+    <button class="btn" id="rExitBtn" type="button">✕ Exit Reel</button>
+  </div>
 
   <div id="hud">
     <div class="title"><span>Cosmic Galaxy &amp; Rare Worlds</span></div>
@@ -186,6 +555,7 @@
     <input id="textInput" type="text" maxlength="12" placeholder="TEXT" aria-label="Constellation text" />
     <button class="btn" id="applyBtn" type="button">Morph</button>
     <button class="btn solar" id="tourBtn" type="button">Auto Tour</button>
+    <button class="btn" id="reelBtn" type="button">🎬 Reel</button>
     <button class="btn" id="replayBtn" type="button">Replay</button>
   </div>
 
@@ -227,11 +597,23 @@
     const rand = makeRng(20261217);
 
     // Renderer & Scene
+    const canvasWrap = document.getElementById('reelCanvasWrap');
     const canvas = document.getElementById('gl');
+    let reelMode = params.has('reel') && params.get('reel') !== '0' && params.get('reel') !== 'false';
+    if (reelMode) document.body.classList.add('reel-mode');
+
+    function getViewSize() {
+      if (reelMode && canvasWrap.clientWidth > 40 && canvasWrap.clientHeight > 40) {
+        return { w: canvasWrap.clientWidth, h: canvasWrap.clientHeight };
+      }
+      return { w: window.innerWidth, h: window.innerHeight };
+    }
+
+    const initSize = getViewSize();
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     const dprLimit = quality === 'low' ? 1.0 : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprLimit));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initSize.w, initSize.h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
 
@@ -239,7 +621,7 @@
     scene.background = new THREE.Color(0x02030a);
     scene.fog = new THREE.FogExp2(0x02030a, 0.009);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 350);
+    const camera = new THREE.PerspectiveCamera(48, initSize.w / initSize.h, 0.1, 350);
     camera.position.set(0, 2.2, 6.5);
 
     const controls = new OrbitControls(camera, canvas);
@@ -251,7 +633,7 @@
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      new THREE.Vector2(initSize.w, initSize.h),
       quality === 'low' ? 0.55 : 0.78,
       0.55,
       0.26
@@ -1046,13 +1428,169 @@
       }
     });
 
-    window.addEventListener('resize', () => {
-      const w = window.innerWidth, h = window.innerHeight;
+    function handleResize() {
+      const { w, h } = getViewSize();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       composer.setSize(w, h);
       uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(handleResize).observe(canvasWrap);
+    }
+
+    // Reel UI synchronized HUD + live-typing code editor
+    const rParticles = document.getElementById('rParticles');
+    const rWorlds = document.getElementById('rWorlds');
+    const rWorldName = document.getElementById('rWorldName');
+    const rClock = document.getElementById('rClock');
+    const rStageBadge = document.getElementById('rStageBadge');
+    const rZoom = document.getElementById('rZoom');
+    const rStageStrip = document.querySelectorAll('#rStageStrip span');
+    const rPct = document.getElementById('rPct');
+    const rHook2 = document.getElementById('rHook2');
+    const rCodeBody = document.getElementById('rCodeBody');
+    const rOuterBar = document.getElementById('reelOuterBar');
+
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function highlightJs(raw) {
+      if (raw.trimStart().startsWith('//')) return `<span class="tk-c">${escHtml(raw)}</span>`;
+      let out = escHtml(raw);
+      out = out.replace(/('[^']*')/g, '<span class="tk-s">$1</span>');
+      out = out.replace(/\b(const|let|true|false)\b/g, '<span class="tk-k">$1</span>');
+      out = out.replace(/\b(\d[\d_.]*)\b/g, '<span class="tk-n">$1</span>');
+      out = out.replace(/(\.[a-zA-Z_]\w*)/g, '<span class="tk-f">$1</span>');
+      return out;
+    }
+
+    function getReelScript(t) {
+      const nStr = COUNT.toLocaleString();
+      if (t < 4.5) {
+        return {
+          startLine: 1,
+          phaseStart: 0.0,
+          phaseEnd: 4.1,
+          badge: '● GALAXY SPREAD',
+          strip: 0,
+          world: '✨ Spiral Galaxy',
+          worldsCount: t < 3.2 ? 0 : 1,
+          hook2: 'from a single dot of light 🌌',
+          lines: [
+            `// 95,000 GPU particles + 7 GLSL worlds 🌌`,
+            `const stars = spawnParticles(${nStr}, { arms: 5 })`,
+            `galaxy.spreadArms({ spin: 0.18, bloom: 0.78 })`,
+          ],
+        };
+      }
+      if (t < 11.2) {
+        return {
+          startLine: 4,
+          phaseStart: 4.5,
+          phaseEnd: 10.6,
+          badge: t < 7.5 ? '● ZOOM → SUN' : '● FLYBY → EARTH',
+          strip: t < 7.5 ? 1 : 2,
+          world: t < 7.5 ? '☀️ The Sun' : '🌍 Earth & Moon',
+          worldsCount: t < 7.5 ? 2 : 3,
+          hook2: 'auto-zooming to the Sun & Earth ☀️🌍',
+          lines: [
+            `camera.autoZoom(sun, { corona: 'solar-flare' })`,
+            `camera.flyTo(earth, { clouds: true, moon: true })`,
+            `shader.renderAtmos({ rimGlow: '#67e8f9' })`,
+          ],
+        };
+      }
+      if (t < 21.2) {
+        const wLabel = t < 13.8 ? '🌋 Obsidian Lava' : t < 16.6 ? '🪐 Crystal Ringed' : t < 19.0 ? '💎 Diamond Ice' : '🩸 Ruby Pulsar';
+        const wNum = t < 13.8 ? 4 : t < 16.6 ? 5 : t < 19.0 ? 6 : 7;
+        return {
+          startLine: 7,
+          phaseStart: 11.2,
+          phaseEnd: 20.5,
+          badge: '● RARE EXOPLANETS',
+          strip: 3,
+          world: wLabel,
+          worldsCount: wNum,
+          hook2: 'discovering rare GLSL exoplanets 🪐💎',
+          lines: [
+            `const rare = [obsidianLava, crystalSaturn, diamondIce]`,
+            `rare.push(auroraGiant, rubyPulsar)`,
+            `rare.forEach(world => camera.autoZoom(world))`,
+          ],
+        };
+      }
+      return {
+        startLine: 10,
+        phaseStart: 21.2,
+        phaseEnd: 27.6,
+        badge: `● PORTAL → ${displayText}`,
+        strip: 4,
+        world: `🌌 ${displayText}`,
+        worldsCount: 7,
+        hook2: `till the stars spelled ${displayText} ✨`,
+        lines: [
+          `portal.open({ ring: 'cosmic-violet' })`,
+          `constellation.morph('${displayText}') // @axxnsh`,
+          `supernova.burst() // infinite loop`,
+        ],
+      };
+    }
+
+    let lastCodeRender = '';
+    function updateReelHud(t) {
+      if (!reelMode) return;
+      const pct = Math.min(100, Math.round((t / DURATION) * 100));
+      const pCount = Math.round(COUNT * smoothstep(0.2, 4.3, t));
+      const sec = Math.floor(t);
+      const dist = camera.position.distanceTo(controls.target);
+      const zoomVal = Math.max(1.0, 42.0 / Math.max(dist, 0.8));
+
+      const sc = getReelScript(t);
+      rParticles.textContent = pCount.toLocaleString();
+      rWorlds.textContent = sc.worldsCount;
+      rWorldName.textContent = sc.world;
+      rClock.textContent = `00:${String(sec).padStart(2, '0')}`;
+      rStageBadge.textContent = sc.badge;
+      rZoom.textContent = `${zoomVal.toFixed(1)}×`;
+      rPct.textContent = `${pct}%`;
+      if (rHook2.textContent !== sc.hook2) rHook2.textContent = sc.hook2;
+
+      rStageStrip.forEach((el, i) => el.classList.toggle('on', i === sc.strip));
+
+      const totalChars = sc.lines.reduce((acc, s) => acc + s.length, 0);
+      const frac = Math.min(1, Math.max(0.08, (t - sc.phaseStart) / Math.max(0.5, sc.phaseEnd - sc.phaseStart)));
+      let rem = Math.round(totalChars * frac);
+
+      let html = '';
+      sc.lines.forEach((line, idx) => {
+        const take = Math.min(line.length, Math.max(0, rem));
+        rem -= take;
+        const slice = line.slice(0, take);
+        const showCur = take < line.length && rem === 0 || (idx === sc.lines.length - 1 && frac >= 1);
+        html += `<div class="rc-line"><span class="rc-ln">${sc.startLine + idx}</span><span>${highlightJs(slice)}${showCur ? '<span class="rc-cur"></span>' : ''}</span></div>`;
+      });
+      if (html !== lastCodeRender) {
+        lastCodeRender = html;
+        rCodeBody.innerHTML = html;
+      }
+    }
+
+    function setReelMode(next) {
+      reelMode = next;
+      document.body.classList.toggle('reel-mode', next);
+      if (next) resetSequence(0);
+      requestAnimationFrame(handleResize);
+    }
+
+    document.getElementById('reelBtn').addEventListener('click', () => setReelMode(true));
+    document.getElementById('rExitBtn').addEventListener('click', () => setReelMode(false));
+    document.getElementById('rReplayBtn').addEventListener('click', () => resetSequence(0));
+    document.getElementById('rCleanBtn').addEventListener('click', () => {
+      rOuterBar.classList.toggle('clean');
     });
 
     function animate(now) {
@@ -1067,6 +1605,7 @@
       sharedTime.value = realTime;
       updateScene(simTime, realTime);
       updateStageHud(simTime);
+      updateReelHud(simTime);
       controls.update();
       composer.render();
     }

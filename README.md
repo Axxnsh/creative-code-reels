@@ -21,7 +21,7 @@
 | 🌌 **Galaxy Explorer** | Milky Way, neighbour galaxies, radio jets, wormhole &amp; 3D Solar System | **[▶ Open](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)** |
 | 🖐️ **Hand Gesture VFX** | MediaPipe + Three.js particle techniques (`Hollow Purple`, `Infinite Void`, `Red`, `Shrine`) + JARVIS Solar HUD | **[▶ Open](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/)** |
 | 🌸 **BLOOM.exe** | Split-screen live code IDE + procedural 3D Pink Lily (`Vanshika`) | **[▶ Open](https://axxnsh.github.io/creative-code-reels/bloom-exe/)** |
-| 🌀 **Cosmic Galaxy Portal** | 105k GPU particles + custom exoplanets &amp; 3D constellation text | **[▶ Open](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)** |
+| 🌀 **Cosmic Galaxy Portal** | 105k GPU particles + custom exoplanets &amp; 3D constellation text | **[▶ Open](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)** · **[🎬 9:16 Reel](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/?reel=1)** |
 | 🌹 **Love Words Flower** | 23,000 "I love you" sentences in 117 languages forming a blooming rose | **[▶ Open](https://axxnsh.github.io/creative-code-reels/love-words-flower/love-flower-standalone.html)** |
 | 🌷 **Her Garden** | 20s valley reel: golden hour to night with 950 glowing flowers &amp; fireflies | **[▶ Open](https://axxnsh.github.io/creative-code-reels/her-garden/)** |
 | ❤️ **Love Heart (TD)** | 4,000 birds dissolving into 460k-particle multilingual 3D heart | **[▶ Open](https://axxnsh.github.io/creative-code-reels/love-heart-td/)** |
@@ -44,7 +44,7 @@ Split-screen dark code IDE & terminal paired with a procedural 3D Pink Lily bloo
 
 ## 🌌 Cosmic Galaxy Portal — [cosmic-galaxy-portal](./cosmic-galaxy-portal)
 
-105,000 GPU particles in custom GLSL shaders morphing through 4 stages: Singularity → Spiral Nebula → Energy Portal + 3D Constellation Text (`AXXNSH` or any custom word) → Supernova. Built with Three.js + UnrealBloomPass. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)
+105,000 GPU particles in custom GLSL shaders morphing through 4 stages: Singularity → Spiral Nebula → Energy Portal + 3D Constellation Text (`AXXNSH` or any custom word) → Supernova. Built with Three.js + UnrealBloomPass. [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/) · [🎬 Open 9:16 Reel Mode](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/?reel=1)
 
 ## 🌹 The language of love — [love-words-flower](./love-words-flower)
 
