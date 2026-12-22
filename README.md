@@ -18,7 +18,7 @@
 
 | Demo | Description | Live Link |
 |---|---|---|
-| 🌌 **Galaxy Explorer** | Milky Way, neighbour galaxies, radio jets, wormhole &amp; 3D Solar System | **[▶ Open](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)** |
+| 🌌 **Galaxy Explorer** | Milky Way, neighbour galaxies, radio jets, wormhole &amp; 3D Solar System | **[▶ Open](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)** · **[🎬 9:16 Reel](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/reel.html)** |
 | 🖐️ **Hand Gesture VFX** | MediaPipe + Three.js particle techniques (`Hollow Purple`, `Infinite Void`, `Red`, `Shrine`) + JARVIS Solar HUD | **[▶ Open](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/)** |
 | 🌸 **BLOOM.exe** | Split-screen live code IDE + procedural 3D Pink Lily (`Vanshika`) | **[▶ Open](https://axxnsh.github.io/creative-code-reels/bloom-exe/)** |
 | 🌀 **Cosmic Galaxy Portal** | 105k GPU particles + custom exoplanets &amp; 3D constellation text | **[▶ Open](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)** · **[🎬 9:16 Reel](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/?reel=1)** |
@@ -32,7 +32,7 @@
 
 ## 🌌 Milky Way Galaxy Explorer — [galaxy-explorer](./galaxy-explorer)
 
-Interactive procedural Milky Way galaxy, neighbouring galaxies, radio jets, 6-second wormhole into a full 3D NASA-textured Solar System, roaming comet, and 25-constellation zodiac sky dome in WebGL (`three.js`). [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)
+Interactive procedural Milky Way galaxy, neighbouring galaxies, radio jets, 6-second wormhole into a full 3D NASA-textured Solar System, roaming comet, and 25-constellation zodiac sky dome in WebGL (`three.js`). [▶ Open Live Demo](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/) · [🎬 Open 9:16 Reel Mode](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/reel.html)
 
 ## 🖐️ Hand Gesture Project — [hand-gesture-project](./hand-gesture-project)
 

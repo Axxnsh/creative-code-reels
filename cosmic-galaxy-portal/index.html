@@ -1430,6 +1430,7 @@
     });
 
     function handleResize() {
+      if (isExporting) return;
       const { w, h } = getViewSize();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -1677,9 +1678,11 @@
       c.textAlign = 'right';
       c.fillText('@axxnsh', vx + vw - 22, vy + 30);
 
-      // WebGL canvas cover draw
+      // WebGL canvas cover draw (1:1 crisp HD pixels when exporting)
       const gx = vx, gy = vy + 58, gw = vw, gh = vh - 58;
       if (canvas.width > 0 && canvas.height > 0) {
+        c.imageSmoothingEnabled = true;
+        c.imageSmoothingQuality = 'high';
         const s = Math.max(gw / canvas.width, gh / canvas.height);
         const dw = canvas.width * s;
         const dh = canvas.height * s;
@@ -1891,6 +1894,9 @@
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
       }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprLimit));
+      bloomPass.strength = quality === 'low' ? 0.55 : 0.78;
+      handleResize();
       rDownloadBtn.textContent = '⬇️ Download Video (29s)';
     }
 
@@ -1913,12 +1919,25 @@
       recordedChunks = [];
       exportMime = mime || 'video/webm';
 
+      // Render WebGL natively at 1024x1072 (exact export pane pixels -> razor-sharp 1080p!)
+      isExporting = true;
+      renderer.setPixelRatio(1);
+      renderer.setSize(1024, 1072, false);
+      camera.aspect = 1024 / 1072;
+      camera.updateProjectionMatrix();
+      composer.setSize(1024, 1072);
+      bloomPass.strength = quality === 'low' ? 0.45 : 0.6;
+      uniforms.uPixelRatio.value = 1.65;
+
       resetSequence(0);
       exportPrevSim = 0;
-      drawExportFrame(0, performance.now() * 0.001);
+      sharedTime.value = performance.now() * 0.001;
+      updateScene(0, sharedTime.value);
+      composer.render();
+      drawExportFrame(0, sharedTime.value);
 
       const stream = exportCanvas.captureStream(30);
-      const opts = exportMime ? { mimeType: exportMime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+      const opts = exportMime ? { mimeType: exportMime, videoBitsPerSecond: 18000000 } : { videoBitsPerSecond: 18000000 };
       mediaRecorder = new MediaRecorder(stream, opts);
       mediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) recordedChunks.push(e.data);

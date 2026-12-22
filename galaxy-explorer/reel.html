@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Milky Way Galaxy Explorer · 9:16 Viral Reel (@Axxnsh)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #000000;
+        color: #eef2ff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #reelCard {
+        width: min(100vw, calc(100dvh * 9 / 16));
+        height: min(100dvh, calc(100vw * 16 / 9));
+        max-height: 920px;
+        max-width: 518px;
+        background: #04050c;
+        border-radius: 18px;
+        padding: 10px 12px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+        overflow: hidden;
+      }
+
+      @media (max-width: 520px) {
+        #reelCard {
+          width: 100vw;
+          height: 100dvh;
+          max-height: none;
+          border-radius: 0;
+          border: none;
+          padding: 8px 10px 10px;
+        }
+      }
+
+      #reelVisualWin {
+        position: relative;
+        flex: 1 1 60%;
+        min-height: 0;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #03040a;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #reelTopBar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 11px;
+        background: rgba(12, 14, 24, 0.92);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #94a3b8;
+        z-index: 4;
+        flex-shrink: 0;
+      }
+
+      .mac-dots {
+        display: inline-flex;
+        gap: 5px;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      .mac-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .mac-dots .r { background: #ff5f56; }
+      .mac-dots .y { background: #ffbd2e; }
+      .mac-dots .g { background: #27c93f; }
+
+      #reelCanvasWrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+      }
+
+      #gxFrame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #03040a;
+      }
+
+      #reelHudOverlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .rh-tl {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .rh-k {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: rgba(148, 163, 184, 0.8);
+        text-transform: uppercase;
+      }
+      .rh-v {
+        font-size: 18px;
+        font-weight: 800;
+        color: #f8fafc;
+        line-height: 1.05;
+        text-shadow: 0 0 14px rgba(103, 232, 249, 0.45);
+      }
+      .rh-v small {
+        font-size: 10px;
+        font-weight: 500;
+        color: rgba(148, 163, 184, 0.85);
+      }
+      .rh-sub {
+        margin-top: 3px;
+        font-size: 9.5px;
+        color: #7dd3fc;
+      }
+
+      .rh-tr {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        text-align: right;
+        font-size: 9.5px;
+        color: #cbd5e1;
+        line-height: 1.45;
+      }
+      .rh-tr .live-stage {
+        color: #fde68a;
+        font-weight: 700;
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+      }
+
+      .rh-bottom-stages {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 26px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8.5px;
+        letter-spacing: 0.09em;
+        color: rgba(148, 163, 184, 0.55);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 5px;
+      }
+      .rh-bottom-stages span.on {
+        color: #f8fafc;
+        font-weight: 700;
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+      }
+
+      .rh-footer {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 7px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        color: rgba(148, 163, 184, 0.75);
+      }
+      .rh-footer .dot {
+        color: #4ade80;
+      }
+
+      #reelHook {
+        text-align: center;
+        padding: 2px 6px;
+        flex-shrink: 0;
+      }
+      #reelHook .h1 {
+        font-size: clamp(12.5px, 2vh, 15.5px);
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      #reelHook .h2 {
+        font-size: clamp(12px, 1.95vh, 15px);
+        font-weight: 700;
+        margin-top: 2px;
+        background: linear-gradient(90deg, #fde68a, #67e8f9, #e879f9);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      #reelCodeWin {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 28%;
+        min-height: 138px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #080a12;
+        overflow: hidden;
+      }
+      .rc-tabs {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        background: #0d101b;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #64748b;
+      }
+      .rc-tab-list {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .rc-tab.active {
+        color: #f8fafc;
+        border-bottom: 1.5px solid #a855f7;
+        padding-bottom: 2px;
+      }
+      .rc-body {
+        flex: 1;
+        padding: 9px 11px;
+        font: 500 clamp(9.5px, 1.4vh, 11px)/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #cbd5e1;
+        overflow: hidden;
+      }
+      .rc-line {
+        display: flex;
+        gap: 10px;
+        white-space: pre;
+      }
+      .rc-ln {
+        color: #475569;
+        min-width: 14px;
+        text-align: right;
+        user-select: none;
+      }
+      .tk-c { color: #64748b; font-style: italic; }
+      .tk-k { color: #c084fc; }
+      .tk-s { color: #86efac; }
+      .tk-n { color: #fbbf24; }
+      .tk-f { color: #67e8f9; }
+      .rc-cur {
+        display: inline-block;
+        width: 6px;
+        height: 12px;
+        background: #f472b6;
+        vertical-align: middle;
+        margin-left: 2px;
+        animation: blinkCur 0.8s steps(2, start) infinite;
+      }
+      @keyframes blinkCur { 50% { opacity: 0; } }
+
+      .rc-foot {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        font: 600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #64748b;
+      }
+      .rc-foot .brand {
+        color: #e2e8f0;
+        letter-spacing: 0.05em;
+      }
+
+      #reelOuterBar {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        display: flex;
+        gap: 6px;
+        z-index: 30;
+      }
+      #reelOuterBar.clean {
+        opacity: 0.08;
+      }
+      #reelOuterBar.clean:hover {
+        opacity: 1;
+      }
+      .btn {
+        background: rgba(99, 102, 241, 0.22);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        color: #e0e7ff;
+        font: 600 12px system-ui, sans-serif;
+        padding: 7px 11px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn:hover { background: rgba(99, 102, 241, 0.38); }
+      .btn.solar {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: rgba(251, 191, 36, 0.5);
+        color: #fde68a;
+      }
+      .btn.solar:hover { background: rgba(245, 158, 11, 0.36); }
+    </style>
+  </head>
+  <body>
+    <div id="reelCard">
+      <div id="reelVisualWin">
+        <div id="reelTopBar">
+          <div>
+            <span class="mac-dots"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+            <span>MilkyWay_Galaxy.js — Three.js</span>
+          </div>
+          <span>@axxnsh</span>
+        </div>
+        <div id="reelCanvasWrap">
+          <iframe id="gxFrame" src="./index.html?fx=1&amp;reel=1" title="Milky Way Galaxy Explorer"></iframe>
+          <div id="reelHudOverlay">
+            <div class="rh-tl">
+              <span class="rh-k">stars · dust</span>
+              <span class="rh-v"><span id="rStars">30,000</span> <small>/ 4 arms</small></span>
+              <span class="rh-k" style="margin-top:4px;">constellations</span>
+              <span class="rh-v" style="font-size:15px;"><span id="rCons">25</span> <small>J2000</small></span>
+              <span class="rh-sub" id="rSceneName">🌌 Milky Way Disc</span>
+            </div>
+            <div class="rh-tr">
+              <div id="rClock">00:00</div>
+              <div class="live-stage" id="rStageBadge">● MILKY WAY</div>
+              <div id="rDetail">3D WebGL</div>
+            </div>
+            <div class="rh-bottom-stages" id="rStageStrip">
+              <span class="on">GALAXY</span>
+              <span>WORMHOLE</span>
+              <span>SATURN</span>
+              <span>EARTH</span>
+              <span>SKY DOME</span>
+            </div>
+            <div class="rh-footer">
+              <span><span class="dot">●</span> live · three.js · shaders · <span id="rPct">0%</span></span>
+              <span>@axxnsh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="reelHook">
+        <div class="h1">POV: I coded the Milky Way, a wormhole &amp; our Solar System…</div>
+        <div class="h2" id="rHook2">30,000 stars across 4 spiral arms 🌌</div>
+      </div>
+
+      <div id="reelCodeWin">
+        <div class="rc-tabs">
+          <div class="rc-tab-list">
+            <span class="mac-dots"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+            <span class="rc-tab active">milkyWay.js</span>
+            <span class="rc-tab">wormhole.glsl</span>
+            <span class="rc-tab">solarSystem.js</span>
+          </div>
+          <span>@axxnsh</span>
+        </div>
+        <div class="rc-body" id="rCodeBody"></div>
+        <div class="rc-foot">
+          <span><span style="color:#4ade80;">●</span> live · three.js · UTF-8</span>
+          <span class="brand">@AXXNSH · MADE WITH CODE</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="reelOuterBar">
+      <button class="btn solar" id="rDownloadBtn" type="button">⬇️ Download Video (28s)</button>
+      <button class="btn" id="rReplayBtn" type="button">🔄 Replay</button>
+      <button class="btn" id="rCleanBtn" type="button">🎥 Clean Record</button>
+      <a class="btn" href="./">✕ Interactive</a>
+    </div>
+
+    <script>
+      const DURATION = 28.0;
+      const gxFrame = document.getElementById('gxFrame');
+      const rStars = document.getElementById('rStars');
+      const rCons = document.getElementById('rCons');
+      const rSceneName = document.getElementById('rSceneName');
+      const rClock = document.getElementById('rClock');
+      const rStageBadge = document.getElementById('rStageBadge');
+      const rDetail = document.getElementById('rDetail');
+      const rStageStrip = document.querySelectorAll('#rStageStrip span');
+      const rPct = document.getElementById('rPct');
+      const rHook2 = document.getElementById('rHook2');
+      const rCodeBody = document.getElementById('rCodeBody');
+      const rDownloadBtn = document.getElementById('rDownloadBtn');
+      const rOuterBar = document.getElementById('reelOuterBar');
+
+      let api = null;
+      let reelStart = 0;
+      let stepFlags = { wormhole: false, saturn: false, earth: false, sky: false, zodiac: false };
+
+      function getApi() {
+        try {
+          if (gxFrame.contentWindow && gxFrame.contentWindow.__gxReel) return gxFrame.contentWindow.__gxReel;
+        } catch (e) {}
+        return null;
+      }
+
+      function escHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function highlightJs(raw) {
+        if (raw.trimStart().startsWith('//')) return `<span class="tk-c">${escHtml(raw)}</span>`;
+        let out = escHtml(raw);
+        out = out.replace(/('[^']*')/g, '<span class="tk-s">$1</span>');
+        out = out.replace(/\b(const|let|true|false)\b/g, '<span class="tk-k">$1</span>');
+        out = out.replace(/\b(\d[\d_.]*)\b/g, '<span class="tk-n">$1</span>');
+        out = out.replace(/(\.[a-zA-Z_]\w*)/g, '<span class="tk-f">$1</span>');
+        return out;
+      }
+
+      function getScript(t) {
+        if (t < 6.0) {
+          return {
+            startLine: 1,
+            phaseStart: 0.0,
+            phaseEnd: 5.5,
+            badge: '● MILKY WAY DISC',
+            strip: 0,
+            scene: '🌌 Milky Way & Neighbours',
+            detail: '4 arms · 30k stars',
+            hook2: '30,000 stars across 4 spiral arms 🌌',
+            lines: [
+              `// Procedural Milky Way + Solar System in WebGL 🌌`,
+              `const milkyWay = paintSpiralDisc({ arms: 4, stars: 30_000 })`,
+              `sky.renderNeighbours([andromeda, triangulum, cenA])`,
+            ],
+          };
+        }
+        if (t < 12.2) {
+          return {
+            startLine: 4,
+            phaseStart: 6.0,
+            phaseEnd: 11.6,
+            badge: '● 6S WORMHOLE WARP',
+            strip: 1,
+            scene: '🌀 Wormhole → Solar System',
+            detail: 'CatmullRom warp',
+            hook2: 'diving through a 6-second wormhole ✨',
+            lines: [
+              `wormhole.dive({ target: 'SolarSystem', dur: 6.0 })`,
+              `solar.spawnBodies([sun, earth, saturn, comet])`,
+              `sun.ignite({ granulation: true, corona: true })`,
+            ],
+          };
+        }
+        if (t < 15.8) {
+          return {
+            startLine: 7,
+            phaseStart: 12.2,
+            phaseEnd: 15.4,
+            badge: '● FLY TO → SATURN',
+            strip: 2,
+            scene: '🪐 Saturn & Rings',
+            detail: 'NASA 4K map',
+            hook2: 'flying up to Saturn and its icy rings 🪐',
+            lines: [
+              `camera.flyTo(saturn, { rings: 'textured' })`,
+              `rings.castShadows({ alpha: true, bands: 18 })`,
+              `solar.followOrbit({ speed: '1x' })`,
+            ],
+          };
+        }
+        if (t < 19.6) {
+          return {
+            startLine: 10,
+            phaseStart: 15.8,
+            phaseEnd: 19.1,
+            badge: '● FLY TO → EARTH',
+            strip: 3,
+            scene: '🌍 Earth & Moon',
+            detail: 'atmosphere glow',
+            hook2: 'orbiting Earth before entering the sky 🌍',
+            lines: [
+              `camera.flyTo(earth, { clouds: true, moon: true })`,
+              `earth.renderNightLights({ cityGlow: true })`,
+              `atmosphere.diveIn({ flash: '#e8f1ff' })`,
+            ],
+          };
+        }
+        return {
+          startLine: 13,
+          phaseStart: 19.6,
+          phaseEnd: 26.8,
+          badge: '● ZODIAC SKY DOME',
+          strip: 4,
+          scene: '⭐ Earth Sky Dome (25)',
+          detail: 'J2000 stars',
+          hook2: 'blooming real J2000 constellations in gold ⭐',
+          lines: [
+            `skyDome.enterFromEarth({ catalog: 'J2000' })`,
+            `zodiac.bloomWireframe('ARIES', { color: 'gold' })`,
+            `// made with Three.js · @axxnsh`,
+          ],
+        };
+      }
+
+      function resetTour() {
+        stepFlags = { wormhole: false, saturn: false, earth: false, sky: false, zodiac: false };
+        reelStart = performance.now();
+        if (api) api.resetToGalaxy();
+      }
+
+      function stepTimeline(t) {
+        if (!api) return;
+        if (t < 6.0) {
+          api.orbitGalaxy(t / 6.0);
+        } else if (t >= 6.0 && !stepFlags.wormhole) {
+          stepFlags.wormhole = true;
+          api.startWormhole();
+        } else if (t >= 12.2 && !stepFlags.saturn) {
+          stepFlags.saturn = true;
+          api.flyBody('saturn');
+        } else if (t >= 15.8 && !stepFlags.earth) {
+          stepFlags.earth = true;
+          api.flyBody('earth');
+        } else if (t >= 19.6 && !stepFlags.sky) {
+          stepFlags.sky = true;
+          api.diveSky();
+        } else if (t >= 22.3 && !stepFlags.zodiac) {
+          stepFlags.zodiac = true;
+          api.showConstellation(0);
+        }
+      }
+
+      // =========================================================
+      // RAZOR-SHARP 1080x1920 MP4/WebM EXPORT (Native 1024x1072 WebGL)
+      // =========================================================
+      let exportCanvas = null;
+      let exportCtx = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isExporting = false;
+      let exportMime = 'video/webm';
+
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function tokenizeJs(raw) {
+        if (raw.trimStart().startsWith('//')) return [{ text: raw, color: '#64748b' }];
+        const tokens = [];
+        const re = /('[^']*'|\b(?:const|let|true|false)\b|\b\d[\d_.]*\b|\.[a-zA-Z_]\w*)/g;
+        let last = 0;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          if (m.index > last) tokens.push({ text: raw.slice(last, m.index), color: '#cbd5e1' });
+          const tok = m[0];
+          let color = '#cbd5e1';
+          if (tok.startsWith("'")) color = '#86efac';
+          else if (tok === 'const' || tok === 'let' || tok === 'true' || tok === 'false') color = '#c084fc';
+          else if (/^\d/.test(tok)) color = '#fbbf24';
+          else if (tok.startsWith('.')) color = '#67e8f9';
+          tokens.push({ text: tok, color });
+          last = re.lastIndex;
+        }
+        if (last < raw.length) tokens.push({ text: raw.slice(last), color: '#cbd5e1' });
+        return tokens;
+      }
+
+      function drawExportFrame(t, realSec) {
+        if (!exportCtx || !api) return;
+        const c = exportCtx;
+        const EW = 1080, EH = 1920;
+        c.fillStyle = '#04050c';
+        c.fillRect(0, 0, EW, EH);
+
+        const sc = getScript(t);
+        const pct = Math.min(100, Math.round((t / DURATION) * 100));
+        const sec = Math.floor(t);
+        const srcCanvas = api.getCanvas();
+        const st = api.getState();
+
+        // 1. Top visual window (1024 x 1130)
+        const vx = 28, vy = 28, vw = 1024, vh = 1130;
+        c.save();
+        roundRectPath(c, vx, vy, vw, vh, 24);
+        c.fillStyle = '#03040a';
+        c.fill();
+        c.clip();
+
+        c.fillStyle = 'rgba(12, 14, 24, 0.94)';
+        c.fillRect(vx, vy, vw, 58);
+        c.strokeStyle = 'rgba(255,255,255,0.08)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(vx, vy + 58);
+        c.lineTo(vx + vw, vy + 58);
+        c.stroke();
+
+        [
+          { x: vx + 28, col: '#ff5f56' },
+          { x: vx + 52, col: '#ffbd2e' },
+          { x: vx + 76, col: '#27c93f' },
+        ].forEach((d) => {
+          c.fillStyle = d.col;
+          c.beginPath();
+          c.arc(d.x, vy + 29, 8.5, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        c.font = '600 21px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#94a3b8';
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        c.fillText('MilkyWay_Galaxy.js — Three.js', vx + 104, vy + 30);
+        c.textAlign = 'right';
+        c.fillText('@axxnsh', vx + vw - 22, vy + 30);
+
+        const gx = vx, gy = vy + 58, gw = vw, gh = vh - 58;
+        if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+          c.imageSmoothingEnabled = true;
+          c.imageSmoothingQuality = 'high';
+          const s = Math.max(gw / srcCanvas.width, gh / srcCanvas.height);
+          const dw = srcCanvas.width * s;
+          const dh = srcCanvas.height * s;
+          c.drawImage(srcCanvas, gx + (gw - dw) * 0.5, gy + (gh - dh) * 0.5, dw, dh);
+        }
+
+        // Atmosphere flash veil during Earth dive
+        if (st && st.skyVeil > 0.01) {
+          c.fillStyle = `rgba(232, 241, 255, ${Math.min(1, st.skyVeil).toFixed(3)})`;
+          c.fillRect(gx, gy, gw, gh);
+        }
+
+        // HUD top-left
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        c.font = '600 18px ui-monospace, Consolas, monospace';
+        c.fillStyle = 'rgba(148,163,184,0.85)';
+        c.fillText('STARS · DUST', gx + 24, gy + 20);
+        c.font = '800 38px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#f8fafc';
+        c.fillText('30,000', gx + 24, gy + 44);
+        const sw = c.measureText('30,000').width;
+        c.font = '500 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = 'rgba(148,163,184,0.85)';
+        c.fillText(' / 4 arms', gx + 28 + sw, gy + 58);
+
+        c.font = '600 18px ui-monospace, Consolas, monospace';
+        c.fillText('CONSTELLATIONS', gx + 24, gy + 96);
+        c.font = '800 31px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#f8fafc';
+        c.fillText('25', gx + 24, gy + 118);
+        const cw2 = c.measureText('25').width;
+        c.font = '500 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = 'rgba(148,163,184,0.85)';
+        c.fillText(' J2000', gx + 28 + cw2, gy + 126);
+
+        c.font = '600 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#7dd3fc';
+        c.fillText(sc.scene, gx + 24, gy + 158);
+
+        // HUD top-right
+        c.textAlign = 'right';
+        c.font = '600 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#cbd5e1';
+        c.fillText(`00:${String(sec).padStart(2, '0')}`, gx + gw - 24, gy + 20);
+        c.font = '700 21px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#fde68a';
+        c.fillText(sc.badge, gx + gw - 24, gy + 48);
+        c.font = '600 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#cbd5e1';
+        c.fillText(sc.detail, gx + gw - 24, gy + 76);
+
+        // Bottom stage strip & footer
+        c.strokeStyle = 'rgba(255,255,255,0.08)';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(gx + 20, vy + vh - 78);
+        c.lineTo(gx + gw - 20, vy + vh - 78);
+        c.stroke();
+
+        ['GALAXY', 'WORMHOLE', 'SATURN', 'EARTH', 'SKY DOME'].forEach((sName, idx) => {
+          const sx = gx + 24 + idx * ((gw - 48) / 4);
+          c.textAlign = idx === 0 ? 'left' : idx === 4 ? 'right' : 'center';
+          c.font = idx === sc.strip ? '700 17px ui-monospace, Consolas, monospace' : '600 17px ui-monospace, Consolas, monospace';
+          c.fillStyle = idx === sc.strip ? '#f8fafc' : 'rgba(148,163,184,0.55)';
+          c.fillText(sName, sx, vy + vh - 66);
+        });
+
+        c.textAlign = 'left';
+        c.font = '600 18px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#4ade80';
+        c.fillText('●', gx + 24, vy + vh - 34);
+        c.fillStyle = 'rgba(148,163,184,0.8)';
+        c.fillText(`live · three.js · shaders · ${pct}%`, gx + 44, vy + vh - 34);
+        c.textAlign = 'right';
+        c.fillText('@axxnsh', gx + gw - 24, vy + vh - 34);
+
+        c.restore();
+        roundRectPath(c, vx, vy, vw, vh, 24);
+        c.strokeStyle = 'rgba(255,255,255,0.14)';
+        c.lineWidth = 2;
+        c.stroke();
+
+        // 2. Middle POV Hook
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.font = '700 31px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        c.fillStyle = '#f8fafc';
+        c.fillText('POV: I coded the Milky Way, a wormhole & our Solar System…', EW / 2, 1222);
+
+        const grad = c.createLinearGradient(200, 0, 880, 0);
+        grad.addColorStop(0, '#fde68a');
+        grad.addColorStop(0.5, '#67e8f9');
+        grad.addColorStop(1, '#e879f9');
+        c.fillStyle = grad;
+        c.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        c.fillText(sc.hook2, EW / 2, 1272);
+
+        // 3. Bottom Code Editor (1024 x 566)
+        const cx = 28, cy = 1326, cw = 1024, ch = 566;
+        c.save();
+        roundRectPath(c, cx, cy, cw, ch, 24);
+        c.fillStyle = '#080a12';
+        c.fill();
+        c.clip();
+
+        c.fillStyle = '#0d101b';
+        c.fillRect(cx, cy, cw, 58);
+        c.strokeStyle = 'rgba(255,255,255,0.08)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(cx, cy + 58);
+        c.lineTo(cx + cw, cy + 58);
+        c.stroke();
+
+        [
+          { x: cx + 28, col: '#ff5f56' },
+          { x: cx + 52, col: '#ffbd2e' },
+          { x: cx + 76, col: '#27c93f' },
+        ].forEach((d) => {
+          c.fillStyle = d.col;
+          c.beginPath();
+          c.arc(d.x, cy + 29, 8.5, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        c.font = '600 20px ui-monospace, Consolas, monospace';
+        c.fillStyle = '#f8fafc';
+        c.fillText('milkyWay.js', cx + 108, cy + 29);
+        c.fillStyle = '#a855f7';
+        c.fillRect(cx + 108, cy + 54, 134, 3);
+        c.fillStyle = '#64748b';
+        c.fillText('wormhole.glsl   solarSystem.js', cx + 268, cy + 29);
+        c.textAlign = 'right';
+        c.fillText('@axxnsh', cx + cw - 22, cy + 29);
+
+        const totalChars = sc.lines.reduce((acc, s) => acc + s.length, 0);
+        const frac = Math.min(1, Math.max(0.08, (t - sc.phaseStart) / Math.max(0.5, sc.phaseEnd - sc.phaseStart)));
+        let rem = Math.round(totalChars * frac);
+
+        c.font = '500 22px ui-monospace, Consolas, monospace';
+        c.textBaseline = 'top';
+        sc.lines.forEach((line, idx) => {
+          const take = Math.min(line.length, Math.max(0, rem));
+          rem -= take;
+          const slice = line.slice(0, take);
+          const ly = cy + 94 + idx * 54;
+          c.textAlign = 'right';
+          c.fillStyle = '#475569';
+          c.fillText(String(sc.startLine + idx), cx + 44, ly);
+
+          c.textAlign = 'left';
+          let lx = cx + 68;
+          for (const tk of tokenizeJs(slice)) {
+            c.fillStyle = tk.color;
+            c.fillText(tk.text, lx, ly);
+            lx += c.measureText(tk.text).width;
+          }
+          const showCur = (take < line.length && rem === 0) || (idx === sc.lines.length - 1 && frac >= 1);
+          if (showCur && Math.floor(realSec * 2.5) % 2 === 0) {
+            c.fillStyle = '#f472b6';
+            c.fillRect(lx + 4, ly + 2, 12, 24);
+          }
+        });
+
+        c.strokeStyle = 'rgba(255,255,255,0.07)';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(cx, cy + ch - 52);
+        c.lineTo(cx + cw, cy + ch - 52);
+        c.stroke();
+
+        c.textBaseline = 'middle';
+        c.font = '600 18px ui-monospace, Consolas, monospace';
+        c.textAlign = 'left';
+        c.fillStyle = '#4ade80';
+        c.fillText('●', cx + 22, cy + ch - 26);
+        c.fillStyle = '#64748b';
+        c.fillText('live · three.js · UTF-8', cx + 42, cy + ch - 26);
+        c.textAlign = 'right';
+        c.fillStyle = '#e2e8f0';
+        c.fillText('@AXXNSH · MADE WITH CODE', cx + cw - 22, cy + ch - 26);
+
+        c.restore();
+        roundRectPath(c, cx, cy, cw, ch, 24);
+        c.strokeStyle = 'rgba(255,255,255,0.14)';
+        c.lineWidth = 2;
+        c.stroke();
+      }
+
+      function pickVideoMime() {
+        if (typeof MediaRecorder === 'undefined') return null;
+        const candidates = [
+          'video/mp4;codecs=avc1.42E01E',
+          'video/mp4;codecs=h264',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+        ];
+        return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      }
+
+      function stopExport() {
+        if (!isExporting) return;
+        isExporting = false;
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        if (api) api.restoreSize();
+        rDownloadBtn.textContent = '⬇️ Download Video (28s)';
+      }
+
+      function startExport() {
+        if (!api) return;
+        if (isExporting) {
+          stopExport();
+          return;
+        }
+        const mime = pickVideoMime();
+        if (mime === null) {
+          alert('Your browser does not support MediaRecorder video export. Please use Chrome/Edge.');
+          return;
+        }
+        if (!exportCanvas) {
+          exportCanvas = document.createElement('canvas');
+          exportCanvas.width = 1080;
+          exportCanvas.height = 1920;
+          exportCtx = exportCanvas.getContext('2d');
+        }
+        recordedChunks = [];
+        exportMime = mime || 'video/webm';
+
+        api.setExportSize(1024, 1072);
+        resetTour();
+        drawExportFrame(0, performance.now() * 0.001);
+
+        const stream = exportCanvas.captureStream(30);
+        const opts = exportMime ? { mimeType: exportMime, videoBitsPerSecond: 18000000 } : { videoBitsPerSecond: 18000000 };
+        mediaRecorder = new MediaRecorder(stream, opts);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          if (!recordedChunks.length) return;
+          const ext = exportMime.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(recordedChunks, { type: exportMime || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `axxnsh-milkyway-reel.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        };
+
+        isExporting = true;
+        mediaRecorder.start(250);
+      }
+
+      let lastCode = '';
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (!api) {
+          api = getApi();
+          if (api) reelStart = now;
+          else return;
+        }
+
+        const elapsed = (now - reelStart) / 1000;
+        if (elapsed >= DURATION) {
+          if (isExporting) {
+            stopExport();
+            return;
+          }
+          resetTour();
+          return;
+        }
+
+        const t = elapsed;
+        stepTimeline(t);
+
+        const sc = getScript(t);
+        const pct = Math.min(100, Math.round((t / DURATION) * 100));
+        rSceneName.textContent = sc.scene;
+        rClock.textContent = `00:${String(Math.floor(t)).padStart(2, '0')}`;
+        rStageBadge.textContent = sc.badge;
+        rDetail.textContent = sc.detail;
+        rPct.textContent = `${pct}%`;
+        if (rHook2.textContent !== sc.hook2) rHook2.textContent = sc.hook2;
+        rStageStrip.forEach((el, i) => el.classList.toggle('on', i === sc.strip));
+
+        const totalChars = sc.lines.reduce((acc, s) => acc + s.length, 0);
+        const frac = Math.min(1, Math.max(0.08, (t - sc.phaseStart) / Math.max(0.5, sc.phaseEnd - sc.phaseStart)));
+        let rem = Math.round(totalChars * frac);
+        let html = '';
+        sc.lines.forEach((line, idx) => {
+          const take = Math.min(line.length, Math.max(0, rem));
+          rem -= take;
+          const slice = line.slice(0, take);
+          const showCur = (take < line.length && rem === 0) || (idx === sc.lines.length - 1 && frac >= 1);
+          html += `<div class="rc-line"><span class="rc-ln">${sc.startLine + idx}</span><span>${highlightJs(slice)}${showCur ? '<span class="rc-cur"></span>' : ''}</span></div>`;
+        });
+        if (html !== lastCode) {
+          lastCode = html;
+          rCodeBody.innerHTML = html;
+        }
+
+        if (isExporting) {
+          drawExportFrame(t, now * 0.001);
+          rDownloadBtn.textContent = `⏹ Saving ${pct}% (00:${String(Math.floor(t)).padStart(2, '0')}/00:28)`;
+        }
+      }
+
+      document.getElementById('rReplayBtn').addEventListener('click', () => {
+        if (isExporting) stopExport();
+        resetTour();
+      });
+      rDownloadBtn.addEventListener('click', startExport);
+      document.getElementById('rCleanBtn').addEventListener('click', () => {
+        rOuterBar.classList.toggle('clean');
+      });
+
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

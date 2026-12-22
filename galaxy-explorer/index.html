@@ -238,6 +238,13 @@
   #audiolist .a-track:hover { background: #161f31; }
   #audiolist .a-track:focus-visible { outline-offset: -2px; } /* the list clips its overflow */
   #audiolist .a-track.on { color: #34d399; }
+
+  /* reel embed mode (?reel=1): pure canvas, no HTML chrome */
+  body.gx-reel #title, body.gx-reel #topbar, body.gx-reel #audio, body.gx-reel #beacons,
+  body.gx-reel #skyback, body.gx-reel #skylabels, body.gx-reel #solarback,
+  body.gx-reel #solarlabels, body.gx-reel #beacon-panel, body.gx-reel #msg,
+  body.gx-reel #scalecmp { display: none !important; }
+  body.gx-reel #cv { width: 100vw !important; height: 100vh !important; }
 </style>
 </head>
 <body>
@@ -285,6 +292,8 @@
   // Video capture is an opt-in runtime. Keep this bootstrap before every
   // procedural scene allocation so a capture never observes unseeded geometry.
   var videoParams = new URLSearchParams(location.search);
+  var reelMode = videoParams.has('reel') && videoParams.get('reel') !== '0' && videoParams.get('reel') !== 'false';
+  if (reelMode) document.body.classList.add('gx-reel');
   // ?video=1 is for the local capture rig only — on a public host it is ignored (the capture runtime is not part of this repo; it is injected only at render time)
   var videoMode = videoParams.get('video') === '1' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   function videoParamInt(name, fallback, max) {
@@ -361,7 +370,7 @@
   var outputHeight = videoMode ? videoConfig.height : window.innerHeight;
   var renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false }); // frames go through the composers' render targets; an MSAA backbuffer only cost memory
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: reelMode }); // frames go through the composers' render targets; preserveDrawingBuffer only in reel capture mode
   } catch (glError) { // WebGL off or unavailable: explain, then stop (nothing below can run without it)
     var noGlLang = 'en'; try { noGlLang = localStorage.getItem('gx-lang') || 'en'; } catch (e) {}
     setMsg({ en: 'Galaxy Explorer needs WebGL, which is turned off or unavailable in this browser.', hans: '本页面需要 WebGL,但当前浏览器未启用或不支持。',
@@ -4555,17 +4564,96 @@
   }
   function startLoop() { if (rafId == null && !document.hidden) rafId = requestAnimationFrame(frame); }
   document.addEventListener('visibilitychange', function () { perfLast = 0; solarFrameLast = 0; resetSolarPerformanceWatchdog(); startLoop(); }); // reset frame clocks so resume gaps do not enter animation timing
+  var reelExportDims = null;
   function applyOutputSize() {
-    outputWidth = videoMode ? videoConfig.width : window.innerWidth;
-    outputHeight = videoMode ? videoConfig.height : window.innerHeight;
+    outputWidth = reelExportDims ? reelExportDims.w : (videoMode ? videoConfig.width : window.innerWidth);
+    outputHeight = reelExportDims ? reelExportDims.h : (videoMode ? videoConfig.height : window.innerHeight);
     camera.aspect = outputWidth / outputHeight; camera.updateProjectionMatrix();
     skyCamera.aspect = outputWidth / outputHeight; skyCamera.updateProjectionMatrix();
     solarCamera.aspect = outputWidth / outputHeight; solarCamera.updateProjectionMatrix();
-    renderer.setSize(outputWidth, outputHeight);
+    renderer.setSize(outputWidth, outputHeight, !reelExportDims);
     if (composer) composer.setSize(outputWidth, outputHeight);
     if (skyComposer) skyComposer.setSize(outputWidth, outputHeight);
     if (solarComposer) solarComposer.setSize(outputWidth, outputHeight);
   }
+  window.__gxReel = {
+    getCanvas: function () { return cv; },
+    getState: function () {
+      return {
+        viewMode: viewMode,
+        selectedId: solarNav ? solarNav.selectedId : null,
+        skyVeil: skyVeilEl ? Number(skyVeilEl.style.opacity || 0) : 0,
+        dist: viewMode === 'solar' ? solarCamera.position.length() : camera.position.length()
+      };
+    },
+    setExportSize: function (w, h) {
+      reelExportDims = { w: w, h: h };
+      renderer.setPixelRatio(1);
+      if (composer) composer.setPixelRatio(1);
+      if (skyComposer) skyComposer.setPixelRatio(1);
+      if (solarComposer) solarComposer.setPixelRatio(1);
+      applyOutputSize();
+    },
+    restoreSize: function () {
+      reelExportDims = null;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      if (composer) composer.setPixelRatio(dpr);
+      if (skyComposer) skyComposer.setPixelRatio(dpr);
+      if (solarComposer) solarComposer.setPixelRatio(dpr);
+      applyOutputSize();
+    },
+    resetToGalaxy: function () {
+      if (viewMode === 'sky') { skyReturnContext = null; exitSky(); }
+      if (viewMode === 'solar') { cancelSolarWarp(); solarFly = null; exitSolar(); }
+      camera.position.set(0, 529, 715);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    },
+    orbitGalaxy: function (k) {
+      if (viewMode !== 'galaxy') return;
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var r = 890 - 440 * e;
+      var az = k * 1.1;
+      var el = 0.63 - 0.24 * e;
+      camera.position.set(
+        Math.sin(az) * Math.cos(el) * r,
+        Math.sin(el) * r,
+        Math.cos(az) * Math.cos(el) * r
+      );
+      controls.target.set(0, 0, 0);
+      controls.update();
+    },
+    startWormhole: function () {
+      if (viewMode === 'galaxy') enterSolar();
+    },
+    flyBody: function (id) {
+      if (viewMode !== 'solar') return false;
+      focusSolarBody(id);
+      clearSolarCard();
+      var ok = flySolarTo(id);
+      if (solarFly) solarFly.noCard = true;
+      return ok;
+    },
+    diveSky: function () {
+      if (viewMode !== 'solar') return false;
+      solarNav.selectedId = 'earth';
+      solarNav.parentId = null;
+      return enterSkyFromEarth();
+    },
+    showConstellation: function (idx) {
+      if (viewMode !== 'sky' || !SKY_CONS[idx]) return false;
+      var dir = SKY_CONS[idx].dir;
+      if (dir) {
+        skyCamera.position.copy(dir).normalize().multiplyScalar(-0.1);
+        skyControls.target.set(0, 0, 0);
+        skyControls.update();
+      }
+      selectSky(idx);
+      bpEl.classList.remove('open');
+      return true;
+    }
+  };
   window.addEventListener('resize', function () {
     applyOutputSize();
     refreshSolarResponsiveState();
