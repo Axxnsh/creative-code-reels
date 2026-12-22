@@ -1,8 +1,34 @@
+<div align="center">
+
 # Creative Code Reels ✨
 
-Creative coding and WebGL/Three.js animations (React Three Fiber, Three.js, custom GLSL shaders).
+### Interactive Three.js, WebGL, GLSL Shaders &amp; MediaPipe Hand-Tracking Experiences
 
-**Live Site:** https://axxnsh.github.io/creative-code-reels/
+[![Live Demos](https://img.shields.io/badge/▶_Try_Live_Demos-axxnsh.github.io-58a6ff?style=for-the-badge)](https://axxnsh.github.io/creative-code-reels/)
+[![GitHub Stars](https://img.shields.io/github/stars/Axxnsh/creative-code-reels?style=for-the-badge&color=f59e0b)](https://github.com/Axxnsh/creative-code-reels/stargazers)
+[![Portfolio](https://img.shields.io/badge/🌐_Portfolio-@Axxnsh-8957e5?style=for-the-badge)](https://axxnsh.github.io/)
+
+<a href="https://axxnsh.github.io/creative-code-reels/galaxy-explorer/">
+  <img src="./galaxy-explorer/images/og.jpg" alt="Creative Code Reels preview" width="85%" />
+</a>
+
+</div>
+
+> **Zero install needed** — every demo below runs live right in Chrome or on your phone via **GitHub Pages** (`https://axxnsh.github.io/creative-code-reels/`). If you like these visuals, please give the repo a ⭐!
+
+| Demo | Description | Live Link |
+|---|---|---|
+| 🌌 **Galaxy Explorer** | Milky Way, neighbour galaxies, radio jets, wormhole &amp; 3D Solar System | **[▶ Open](https://axxnsh.github.io/creative-code-reels/galaxy-explorer/)** |
+| 🖐️ **Hand Gesture VFX** | MediaPipe + Three.js particle techniques (`Hollow Purple`, `Infinite Void`, `Red`, `Shrine`) + JARVIS Solar HUD | **[▶ Open](https://axxnsh.github.io/creative-code-reels/hand-gesture-project/)** |
+| 🌸 **BLOOM.exe** | Split-screen live code IDE + procedural 3D Pink Lily (`Vanshika`) | **[▶ Open](https://axxnsh.github.io/creative-code-reels/bloom-exe/)** |
+| 🌀 **Cosmic Galaxy Portal** | 105k GPU particles + custom exoplanets &amp; 3D constellation text | **[▶ Open](https://axxnsh.github.io/creative-code-reels/cosmic-galaxy-portal/)** |
+| 🌹 **Love Words Flower** | 23,000 "I love you" sentences in 117 languages forming a blooming rose | **[▶ Open](https://axxnsh.github.io/creative-code-reels/love-words-flower/love-flower-standalone.html)** |
+| 🌷 **Her Garden** | 20s valley reel: golden hour to night with 950 glowing flowers &amp; fireflies | **[▶ Open](https://axxnsh.github.io/creative-code-reels/her-garden/)** |
+| ❤️ **Love Heart (TD)** | 4,000 birds dissolving into 460k-particle multilingual 3D heart | **[▶ Open](https://axxnsh.github.io/creative-code-reels/love-heart-td/)** |
+| 💐 **Rose Bouquet** | 36 particle roses (~460,000 points) blooming in 30s | **[▶ Open](https://axxnsh.github.io/creative-code-reels/particle-rose-bouquet/rose-bouquet-standalone.html)** |
+| 🌸 **Code Sakura** | Procedural 3D cherry-blossom tree growing out of glowing code | **[▶ Open](https://axxnsh.github.io/creative-code-reels/code-sakura/code-sakura.html)** |
+
+---
 
 ## 🌌 Milky Way Galaxy Explorer — [galaxy-explorer](./galaxy-explorer)
 
